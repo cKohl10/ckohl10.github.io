@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Landing Rocket | Carson Kohlbrenner</title>
+<meta name="description" content="Three controllers, one landing pad: classical control, imitation learning and deep Q-learning compared.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/" aria-current=page>Projects</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="project"><header><h1>Self-Landing Rocket</h1><p class="lede">Three controllers, one landing pad: classical control, imitation learning and deep Q-learning compared.</p></header>
+<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="../../media/projects/self-landing-rocket.jpg" width="1280" height="720" aria-label="Self-Landing Rocket highlight video"><source src="../../media/projects/self-landing-rocket.mp4" type="video/mp4"></video><p class="note">Edited from the project video: the deep Q-network&#x27;s landing, rendered from simulation. The first shots are sped up 3x, as labeled.</p>
+<div class="prose"><h2>The question</h2><p>Can a learned policy land a booster as reliably as a hand-tuned controller? We built a two-dimensional rocket simulation with thrust vectoring and tested three approaches on it.</p>
+<h2>Results</h2><ul><li><strong>PD control</strong> landed within tolerance 95.4% of the time.</li><li><strong>Imitation learning</strong> (DAgger), trained on the PD controller, reached 94.75%.</li><li><strong>Deep Q-learning</strong> landed 69.7% of the time. It found a faster, riskier strategy that earned the most reward.</li></ul>
+<p>The Q-network's score was a useful lesson in reward design: it did exactly what the reward asked for, which was not quite the same as landing safely.</p></div><p class="people">Carson Kohlbrenner, Thomas Dunnington, Owen Craig.</p></div>
+<aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>2024</dd><dt>Venue</dt><dd>Decision Making Under Uncertainty</dd><dt>Role</dt><dd>One of three authors</dd><dt>Tools</dt><dd>Deep Q-networks, DAgger, PD control, Blender</dd><dt>Links</dt><dd><a href="https://www.youtube.com/watch?v=wehH65Jpyrw">Full video</a><a href="../../data_new/Self_Landing_Rocket_Paper.pdf">Report (PDF)</a><a href="https://github.com/cKohl10/Self_Landing_Rocket">Code</a></dd></dl></aside></div>
+<div class="next"><a href="../alligatr/">Previous: ALLIGATR Drone</a><a href="../ltl-drone-planner/">Next: Search and Rescue Drone Planner</a></div>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="../../site.js"></script>
+</body>
+</html>

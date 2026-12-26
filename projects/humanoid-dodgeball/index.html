@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Humanoid Dodgeball | Carson Kohlbrenner</title>
+<meta name="description" content="Reinforcement learning that teaches a Unitree H1-2 to dodge thrown balls using only sensors on its body.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/" aria-current=page>Projects</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="project"><header><h1>Humanoid Dodgeball</h1><p class="lede">Reinforcement learning that teaches a Unitree H1-2 to dodge thrown balls using only sensors on its body.</p></header>
+<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="../../media/projects/humanoid-dodgeball.jpg" width="1280" height="720" aria-label="Humanoid Dodgeball highlight video"><source src="../../media/projects/humanoid-dodgeball.mp4" type="video/mp4"></video><p class="note">Edited from figures in the paper and report. The dodges are the paper&#x27;s still frames played in sequence.</p>
+<div class="prose"><h2>The problem</h2><p>Sensors spread over a robot's body are hard to occlude, but it is unclear which properties matter when a policy has to learn from them. How far should they see? Do they need direction, or is distance enough?</p>
+<h2>What we did</h2><p>We used dodgeball as the benchmark. A simulated H1-2 with 64 sensors on its upper body learns to avoid incoming balls while staying on its feet. We then varied sensor type, coverage and range, retraining the policy for each combination.</p>
+<p>The work began as a deep reinforcement learning course project, named Bullet Time, that compared learned policies with model predictive control.</p>
+<h2>Results</h2><ul><li>Raw proximity readings can stand in for knowing exactly where the ball is, as long as the sensors see far enough.</li><li>Sparse, non-directional signals learned more efficiently than dense, directional ones.</li><li>In the original project, the best learned policies avoided more than 95% of projectiles. The best model predictive control baseline avoided 31%.</li></ul></div><figure><img src="../../media/figures/humanoid-dodgeball.jpg" alt="Learned strategies, including one failure case: leaning straight back." loading="lazy"><figcaption class="note">Learned strategies, including one failure case: leaning straight back.</figcaption></figure><p class="people">Workshop paper: Carson Kohlbrenner, Niraj Pudasaini, William Xie, Naren Sivagnanadasan, Nikolaus Correll, Alessandro Roncone. Bullet Time: Niraj Pudasaini, Carson Kohlbrenner, William Xie.</p></div>
+<aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>2025 – 2026</dd><dt>Venue</dt><dd>RoboTac Workshop, ICRA 2026</dd><dt>Role</dt><dd>Lead author on the workshop paper; one of three authors on the project it grew from</dd><dt>Tools</dt><dd>Isaac Lab, PPO, MuJoCo MPC, Unitree H1-2 (simulation)</dd><dt>Links</dt><dd><a href="https://arxiv.org/abs/2604.25554">arXiv</a><a href="../../data_new/Bullet_Time.pdf">Original report (PDF)</a><a href="https://github.com/cKohl10/H12_Bullet_Time">Code</a></dd></dl></aside></div>
+<div class="next"><a href="../gentact-prox/">Previous: GenTact-Prox</a><a href="../gentact-toolbox/">Next: GenTact Toolbox</a></div>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="../../site.js"></script>
+</body>
+</html>

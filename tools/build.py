@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Generates index.html, projects/index.html and projects/<slug>/index.html.
+
+Edit the content below, then run:  python3 tools/build.py
+Each project needs media/projects/<slug>.mp4 (cover) and <slug>.jpg (poster).
+"""
+from html import escape as e
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+EMAIL = "carson.kohlbrenner@colorado.edu"
+SCHOLAR = "https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ"
+GITHUB = "https://github.com/ckohl10/"
+LINKEDIN = "https://www.linkedin.com/in/carson-kohlbrenner-98658b206/"
+MEDIUM = "https://medium.com/@carson.kohlbrenner"
+
+SKIN, LEARN, AUTO = "Robot skin", "Learning and control", "Autonomy and perception"
+
+# "stills": True means no footage exists, so the cover is edited from published figures.
+PROJECTS = [
+ dict(slug="gentact-prox", group=SKIN, title="GenTact-Prox", year="2026", venue="ICRA 2026",
+  summary="A 3D-printed skin that lets a robot arm sense objects up to 18 cm away and react before contact.",
+  role="Lead author", tools="Blender geometry nodes, multi-material 3D printing, ESP32, neural network ensembles, Franka FR3",
+  links=[("Paper", "https://ieeexplore.ieee.org/abstract/document/11695936"), ("arXiv", "https://arxiv.org/abs/2603.04714"), ("Project page", "https://hiro-group.ronc.one/gentacttoolbox/websites/icra2026/icra2026.html"), ("Full video", "https://youtu.be/8Mn4mdptqYg"), ("Code", "https://github.com/cKohl10/GenTact")],
+  body="""<h2>The problem</h2><p>Robots that share space with people do better when they can anticipate contact, not just register it. Cameras lose sight of the space right next to the arm, and most robot skins only report a touch once it has happened.</p>
+<h2>What we built</h2><p>GenTact-Prox is a fully 3D-printed skin that senses both touch and proximity. Each unit is generated around the robot's own geometry, printed with conductive electrodes and wiring inside, and snapped onto the arm without adhesive.</p>
+<p>Because the electrodes are irregular, there is no simple formula for what each one can see. We had a robot sweep an object over every unit, then trained an ensemble of 100 neural networks to predict where a nearby object is and how certain that prediction is. The result is a map of the space around the body where the skin can be trusted.</p>
+<h2>Results</h2><ul><li>Detection ranges from 2.6 to 18 cm, depending on the sensor.</li><li>Five skin units running together on a Franka Research 3 arm.</li><li>A reactive controller that slows and moves away as a hand approaches, then resumes its motion.</li></ul>""",
+  people="Carson Kohlbrenner, Anna Soukhovei, Caleb Escobedo, Nataliya Nechyporenko, Alessandro Roncone",
+  fig="Generated skin, printed skin, and the sensing field around the arm.", credit="Edited from the ICRA 2026 project videos. Robot footage is shown at 2x, as labeled."),
+ dict(slug="humanoid-dodgeball", group=LEARN, title="Humanoid Dodgeball", year="2025 – 2026", venue="RoboTac Workshop, ICRA 2026", stills=True,
+  summary="Reinforcement learning that teaches a Unitree H1-2 to dodge thrown balls using only sensors on its body.",
+  role="Lead author on the workshop paper; one of three authors on the project it grew from", tools="Isaac Lab, PPO, MuJoCo MPC, Unitree H1-2 (simulation)",
+  links=[("arXiv", "https://arxiv.org/abs/2604.25554"), ("Original report (PDF)", "data_new/Bullet_Time.pdf"), ("Code", "https://github.com/cKohl10/H12_Bullet_Time")],
+  body="""<h2>The problem</h2><p>Sensors spread over a robot's body are hard to occlude, but it is unclear which properties matter when a policy has to learn from them. How far should they see? Do they need direction, or is distance enough?</p>
+<h2>What we did</h2><p>We used dodgeball as the benchmark. A simulated H1-2 with 64 sensors on its upper body learns to avoid incoming balls while staying on its feet. We then varied sensor type, coverage and range, retraining the policy for each combination.</p>
+<p>The work began as a deep reinforcement learning course project, named Bullet Time, that compared learned policies with model predictive control.</p>
+<h2>Results</h2><ul><li>Raw proximity readings can stand in for knowing exactly where the ball is, as long as the sensors see far enough.</li><li>Sparse, non-directional signals learned more efficiently than dense, directional ones.</li><li>In the original project, the best learned policies avoided more than 95% of projectiles. The best model predictive control baseline avoided 31%.</li></ul>""",
+  people="Workshop paper: Carson Kohlbrenner, Niraj Pudasaini, William Xie, Naren Sivagnanadasan, Nikolaus Correll, Alessandro Roncone. Bullet Time: Niraj Pudasaini, Carson Kohlbrenner, William Xie",
+  fig="Learned strategies, including one failure case: leaning straight back.", credit="Edited from figures in the paper and report. The dodges are the paper's still frames played in sequence."),
+ dict(slug="gentact-toolbox", group=SKIN, title="GenTact Toolbox", year="2024 – present", venue="ICRA 2025",
+  summary="Open-source tools that turn any robot's 3D model into a printable, whole-body tactile skin.",
+  role="Lead author and primary maintainer", tools="Blender geometry nodes, Isaac Sim, ROS 2, multi-material 3D printing, Franka FR3",
+  links=[("Paper", "https://ieeexplore.ieee.org/abstract/document/11128675"), ("arXiv", "https://arxiv.org/abs/2412.00711"), ("Project page", "https://hiro-group.ronc.one/gentacttoolbox"), ("Full video", "https://youtu.be/jV-vWe4PPsM"), ("Tutorial", "https://youtu.be/qH5VpunpglI"), ("Code", "https://github.com/cKohl10/GenTact")],
+  body="""<h2>The problem</h2><p>Tactile skins are usually modular and one-size-fits-all. They ignore the shape of the robot wearing them and the job it is doing.</p>
+<h2>What we built</h2><p>GenTact Toolbox is a design pipeline with three stages:</p><ul><li><strong>Generate.</strong> A Blender add-on grows a skin over any mesh. The designer paints where sensors should be dense or sparse.</li><li><strong>Simulate.</strong> An Isaac Sim extension loads the same skin, records contacts during a task, and suggests a better sensor layout.</li><li><strong>Fabricate.</strong> The skin, sensors and wiring come off a multi-material 3D printer as one part.</li></ul>
+<h2>Results</h2><p>We printed six capacitive skins covering a Franka Research 3 arm and used them in a live human-robot interaction demo, where detected contacts told the motion planner which regions to avoid. We also generated full-surface designs for the Unitree H1 and Go2. The toolbox is the base for the other GenTact projects on this site.</p>""",
+  people="Carson Kohlbrenner, Caleb Escobedo, S. Sandra Bae, Alexander Dickhans, Alessandro Roncone",
+  fig="One pipeline, several robots: designs for the Franka arm, Unitree H1 and Unitree Go2.", credit="Edited from the ICRA 2025 project videos."),
+ dict(slug="conformal-eit-skin", group=SKIN, title="Conformal EIT Skin", year="2026", venue="Humanoids 2026",
+  summary="A continuous printed skin that locates touch on curved surfaces, including a humanoid face.",
+  role="Co-author, in collaboration with CTU Prague and TU Eindhoven", tools="Electrical impedance tomography, conductive TPU, additive manufacturing",
+  links=[("arXiv", "https://arxiv.org/abs/2608.02080"), ("Full video", "https://www.youtube.com/watch?v=4dW1ETeoO1I")],
+  body="""<h2>The problem</h2><p>Covering a humanoid with individual touch sensors means more wiring for every added patch, and a new layout for every curve.</p>
+<h2>What we built</h2><p>This skin uses one continuous layer of flexible conductive plastic in place of separate sensors. Touching it changes the voltages measured at its boundary, and electrical impedance tomography (EIT) reconstructs where the contact happened. The same printing workflow adapts to flat, curved and face-shaped parts.</p>
+<h2>Results</h2><ul><li>6 mm mean localization error over 18 contact positions on a curved prototype, with no supervised post-processing.</li><li>Shown on a flat patch, a U-shaped patch and a patch shaped like the iCub humanoid's face.</li><li>Best Presentation Finalist at Humanoids 2026.</li></ul>""",
+  people="Haofeng Chen, Carson Kohlbrenner, Jiri Kubik, Lukas Rustler, Alexander Dickhans, Karel Bartunek, Alessandro Roncone, Hyosang Lee, Matej Hoffmann",
+  credit="Edited from the paper's accompanying video by the Humanoid and Cognitive Robotics group, CTU Prague. Shown at 3x, as labeled."),
+ dict(slug="hybrid-skin", group=SKIN, title="Hybrid Touch and Depth Skin", year="2026", venue="Tactile Skins Workshop, ICRA 2026", stills=True,
+  summary="Forty sensing elements on one arm that combine touch, proximity and depth under a soft cover.",
+  role="Lead author", tools="Time-of-flight imagers, self-capacitance, TPU and conductive PLA, ESP32-C6, Franka FR3",
+  links=[("arXiv", "https://arxiv.org/abs/2604.25563"), ("GenTact Toolbox", "https://hiro-group.ronc.one/gentacttoolbox")],
+  body="""<h2>The problem</h2><p>Earlier printed skins used one kind of sensor and hard plastic. That limits what they can detect and makes contact harsher than it needs to be.</p>
+<h2>What we built</h2><p>Each unit stacks three layers: printed capacitive rings for touch and close range, time-of-flight imagers for depth up to 4 m, and a flexible cover that absorbs impact. Threaded inserts connect the printed traces straight to the electronics, replacing hand-run wires.</p>
+<h2>Results</h2><ul><li>Six units with 40 sensing elements deployed over a Franka Research 3 arm.</li><li>Live point clouds of approaching people, storage bins and a cluttered cabinet, seen from the arm itself.</li><li>With the soft cover on, the capacitive signal rises as the skin is squeezed, giving a cue for pressure.</li></ul>""",
+  people="Carson Kohlbrenner, Caleb Escobedo, Sayak Ray, Alexander Dickhans, Anna Soukhovei, Nickolaus Jackoski, Lyle Antieau, Alessandro Roncone",
+  fig="The sensorized arm in three scenes, with the matching point clouds below.", credit="Edited from photos and figures in the paper."),
+ dict(slug="alligatr", group=AUTO, title="ALLIGATR Drone", year="2023 – 2024", venue="CU Boulder senior capstone",
+  summary="An autonomous quadrotor that finds, tracks and localizes ground vehicles to within 2 m.",
+  role="Sensing team lead and CFO", tools="Jetson Nano, ROS, ArduPilot, OpenCV, Gazebo, dual cameras",
+  links=[("Flight video", "https://www.youtube.com/watch?v=9KemoTeZBSk"), ("Simulation video", "https://www.youtube.com/watch?v=ZcgO562upSc"), ("Report (PDF)", "data_new/FFR___ALLIGATR.pdf"), ("Code", "https://github.com/nolans12/ALLIGATR")],
+  body="""<h2>The mission</h2><p>ALLIGATR stands for Autonomous Localization for GPS-denied Aerial Tracking and Reconnaissance. The drone searches an area, detects two ground vehicles by their AR tags, and estimates where each one is, with all processing on board.</p>
+<h2>How it works</h2><p>A wide-angle camera handles the search and a first coarse estimate while the drone circles the target. It then hovers overhead and switches to a narrow camera for a finer one. The final phase localizes both vehicles together.</p>
+<h2>My part</h2><p>I led the sensing team: selecting the processor and cameras, analyzing their error, testing the hardware, and writing the nonlinear least squares Monte Carlo simulation used to predict localization accuracy. I also managed the project budget and purchasing.</p>
+<h2>Results</h2><p>The full mission was flown outdoors, and targets were localized to within 2 m RMS.</p>""",
+  people="Carson Kohlbrenner, Thomas Dunnington, Nolan Stevenson, Nyah Baltazar, Andrew Kabos, Marcus Quintanilla, Yarden Kelmann, Blair Schulze, Nicholas Grant, Zane Vandivere, Lucia Witikko, Brendan Bradley",
+  credit="Edited from the team's flight demo, published by Nolan Stevenson."),
+ dict(slug="self-landing-rocket", group=LEARN, title="Self-Landing Rocket", year="2024", venue="Decision Making Under Uncertainty",
+  summary="Three controllers, one landing pad: classical control, imitation learning and deep Q-learning compared.",
+  role="One of three authors", tools="Deep Q-networks, DAgger, PD control, Blender",
+  links=[("Full video", "https://www.youtube.com/watch?v=wehH65Jpyrw"), ("Report (PDF)", "data_new/Self_Landing_Rocket_Paper.pdf"), ("Code", "https://github.com/cKohl10/Self_Landing_Rocket")],
+  body="""<h2>The question</h2><p>Can a learned policy land a booster as reliably as a hand-tuned controller? We built a two-dimensional rocket simulation with thrust vectoring and tested three approaches on it.</p>
+<h2>Results</h2><ul><li><strong>PD control</strong> landed within tolerance 95.4% of the time.</li><li><strong>Imitation learning</strong> (DAgger), trained on the PD controller, reached 94.75%.</li><li><strong>Deep Q-learning</strong> landed 69.7% of the time. It found a faster, riskier strategy that earned the most reward.</li></ul>
+<p>The Q-network's score was a useful lesson in reward design: it did exactly what the reward asked for, which was not quite the same as landing safely.</p>""",
+  people="Carson Kohlbrenner, Thomas Dunnington, Owen Craig",
+  credit="Edited from the project video: the deep Q-network's landing, rendered from simulation. The first shots are sped up 3x, as labeled."),
+ dict(slug="ltl-drone-planner", group=AUTO, title="Search and Rescue Drone Planner", year="2023", venue="Algorithmic Motion Planning",
+  summary="Turns a map of a forest into a flight plan that visits targets in order and avoids the trees.",
+  role="One of two authors", tools="Linear temporal logic, OMPL, C++, ROS, ArduCopter, Gazebo",
+  links=[("Full video", "https://www.youtube.com/watch?v=m26Y-9Ag40A"), ("Report (PDF)", "data_new/Drone_LTL_Planner_Paper.pdf"), ("Code", "https://github.com/cKohl10/Drone_LTL_Planner")],
+  body="""<h2>The problem</h2><p>Searching a dense forest on foot is slow. We wanted an operator to mark regions on a satellite image, set their priority, and get back a flight plan.</p>
+<h2>How it works</h2><p>The image becomes a map of open ground and obstacles. The mission, such as visiting three regions in a set order, is written in linear temporal logic. A planner built on OMPL then searches for a collision-free path that satisfies it, and the waypoints go to an ArduCopter autopilot through ROS.</p>
+<h2>Results</h2><p>In a simulated Gazebo forest, the quadcopter flew the planned route and reached each point of interest without a collision.</p>""",
+  people="Carson Kohlbrenner, Nolan Stevenson", credit="Edited from the project's simulation video, published by Nolan Stevenson."),
+ dict(slug="euroc-slam", group=AUTO, title="Drone SLAM in Foxglove", year="2025", venue="Foxglove tutorial",
+  summary="A tutorial that takes a classic drone dataset from raw files to live mapping and visualization.",
+  role="Author", tools="ROS 2, RTAB-Map, MCAP, Foxglove SDK, Python",
+  links=[("Article", "https://foxglove.dev/blog/converting-euroc-mav-dataset-to-mcap"), ("Code", "https://github.com/cKohl10/euroc-2-mcap")],
+  body="""<h2>What it covers</h2><p>The EuRoC MAV dataset is a standard benchmark for visual-inertial SLAM, but its format takes work to use with current tools. This tutorial converts it to MCAP, replays it through ROS 2, runs SLAM on the stereo and inertial data, and shows the result in Foxglove.</p>
+<h2>What you see</h2><p>The video follows the Machine Hall 01 sequence. The map and flight path build up on the left, next to the drone model, the tracked camera features and the raw inertial signals.</p>""",
+  people="Carson Kohlbrenner, for Foxglove. Dataset by ETH Zurich",
+  fig="The reconstructed machine hall and the drone's path through it.", credit="Edited from the tutorial's video."),
+ dict(slug="form-fitting-tof", group=SKIN, title="Form-Fitting Depth Sensors", year="2025", venue="ConRich Workshop, Humanoids 2025", stills=True,
+  summary="Printed mounts that hold depth sensors in known positions, so the robot needs no calibration.",
+  role="Co-author", tools="Time-of-flight imagers, Blender, 3D printing, ESP32-C6, ROS, Franka FR3",
+  links=[("arXiv", "https://arxiv.org/abs/2603.23725"), ("GenTact Toolbox", "https://hiro-group.ronc.one/gentacttoolbox")],
+  body="""<h2>The problem</h2><p>A sensor on a robot's arm is only useful if you know exactly where it is and where it points. Working that out by hand is slow and error-prone.</p>
+<h2>What we built</h2><p>The skin is generated to fit one specific link of the robot, with a snap-in mount for each circuit board. Every sensor's position is known from the design, so there is nothing left to calibrate.</p>
+<h2>Results</h2><ul><li>Eight depth imagers on one forearm skin, made with $3.70 of filament.</li><li>Obstacles captured up to 3.5 m away, with enough detail to show the hole in a roll of tape.</li><li>Readings were taken after more than ten removals and refits, without manual recalibration.</li></ul>""",
+  people="Anna Soukhovei, Carson Kohlbrenner, Caleb Escobedo, Alexander Gholmieh, Alexander Dickhans, Alessandro Roncone",
+  fig="From sensor and robot models to a mounted skin, with point clouds beside the real scene.", credit="Edited from photos and figures in the paper."),
+ dict(slug="contact-localization", group=SKIN, title="Learned Contact Localization", year="2024", venue="Touch Processing Workshop, NeurIPS 2024", stills=True,
+  summary="A small neural network that finds where a curved skin was touched, without knowing its sensor layout.",
+  role="Lead author (shared first authorship)", tools="Mutual capacitance sensing, neural networks, silicone casting, Arduino",
+  links=[("arXiv", "https://arxiv.org/abs/2412.00689"), ("Code", "https://github.com/HIRO-group/TactileContactLocalization")],
+  body="""<h2>The problem</h2><p>Most methods for locating touch assume a flat surface with evenly spaced sensors. Robot bodies are rarely flat, and sensors shift when a skin is stretched over them.</p>
+<h2>What we did</h2><p>We cast a cone-shaped silicone skin with 64 sensing points at unknown, uneven positions. A short calibration records touches at known locations, and a compact neural network learns to map the raw readings to a point on the surface.</p>
+<h2>Results</h2><p>The model locates touch with an error of 5.7 ± 3.0 mm, close to the acuity of a human fingertip (about 4 mm), and never needs to be told where its sensors are.</p>""",
+  people="Carson Kohlbrenner, Mitchell Murray, Yutong Zhang, Caleb Escobedo, Thomas Dunnington, Nolan Stevenson, Nikolaus Correll, Alessandro Roncone",
+  credit="Edited from figures in the paper."),
+ dict(slug="varskin", group=SKIN, title="VARSkin", year="2023 – 2024", venue="arXiv preprint", stills=True,
+  summary="A flexible skin with uneven sensor density, and a method for finding its hidden sensors to within 2 mm.",
+  role="Lead author", tools="Mutual capacitance sensing, silicone casting, signal processing",
+  links=[("arXiv", "https://arxiv.org/abs/2412.00672"), ("Code", "https://github.com/cKohl10/RoboSkinProject")],
+  body="""<h2>The idea</h2><p>Human skin is not uniform. Fingertips are packed with receptors, while the forearm has far fewer. VARSkin brings that to robots by varying sensor density within a single flexible patch.</p>
+<h2>The catch</h2><p>Once sensors are sealed inside silicone at uneven spacing, their positions are hard to know. Our method presses a grid of points on the surface, builds a heat map for each sensor, and finds the peak.</p>
+<h2>Results</h2><p>On two patches with concealed layouts, one even and one uneven, the method located the sensors to within ±2 mm.</p>""",
+  people="Carson Kohlbrenner, Caleb Escobedo, Nataliya Nechyporenko, Alessandro Roncone",
+  fig="From touches on the surface to predicted sensor positions.", credit="Edited from figures in the paper."),
+ dict(slug="tactile-clip", group=LEARN, title="CLIP for Touch", year="2024", venue="Medium tutorial", stills=True,
+  summary="Training a vision-language model from scratch to name objects by how they feel.",
+  role="Author", tools="PyTorch, vision transformers, contrastive learning, GelSight data",
+  links=[("Article", "https://medium.com/correll-lab/training-clip-to-recognize-objects-with-tactile-sensors-8e4f480027a3"), ("Notebook", "https://colab.research.google.com/drive/1iYD2WDOGnPQSRmr0qXOLSl3eMh7S1IXt?usp=sharing")],
+  body="""<h2>What it covers</h2><p>CLIP learns to match images with text. This tutorial applies the same idea to images from an optical tactile sensor, so a model can pick the description that best matches what the sensor is pressing on.</p>
+<h2>How it works</h2><p>The dataset holds real and simulated touches of 18 shapes. The tutorial covers loading and augmenting the data, training the image and text encoders together, and classifying new touches.</p>
+<h2>Results</h2><p>The best model named the right shape 70% of the time across 18 options. Convolutional networks reach about 97% on the same data, and the article explains why: CLIP trained from scratch needs far more examples, so starting from a pre-trained encoder is the natural next step.</p>""",
+  people="Carson Kohlbrenner. Tactile dataset by Chen et al. (2022)",
+  fig="Which shapes the model confuses: mostly the round ones.", credit="Edited from figures in the article. Tactile samples are from the Chen et al. (2022) dataset."),
+]
+SELECTED = ["gentact-prox", "humanoid-dodgeball", "gentact-toolbox", "conformal-eit-skin", "alligatr", "self-landing-rocket", "hybrid-skin"]
+
+PUBS = [
+ ("Move, Don't Think: Sample-Efficient Collision Avoidance with Lossy Proximity Sensors", "In review, RSS 2027", "C. Kohlbrenner, N. Pudasaini, W. Xie, N. Sivagnanadasan, N. Correll, A. Roncone", None),
+ ("Design, Mapping, and Contact Anticipation with 3D-printed Whole-Body Tactile and Proximity Sensors", "ICRA 2026", "C. Kohlbrenner, A. Soukhovei, C. Escobedo, N. Nechyporenko, A. Roncone", "https://ieeexplore.ieee.org/abstract/document/11695936"),
+ ("Toward Geometry-Scalable Whole-Body Touch for Humanoids: A 3D-Printed Conformal EIT Skin", "Humanoids 2026", "H. Chen, C. Kohlbrenner, J. Kubik, L. Rustler, A. Dickhans, K. Bartunek, A. Roncone, H. Lee, M. Hoffmann", "https://arxiv.org/abs/2608.02080"),
+ ("GenTact Toolbox: A Computational Design Pipeline to Procedurally Generate Context-Driven 3D Printed Whole-Body Artificial Skins", "ICRA 2025", "C. Kohlbrenner, C. Escobedo, S. S. Bae, A. Dickhans, A. Roncone", "https://ieeexplore.ieee.org/abstract/document/11128675"),
+ ("Procedurally Generated Whole-Body Artificial Skins for Robot Applications", "MSc thesis, 2025", "C. Kohlbrenner", "https://www.proquest.com/openview/5ccff5ba3574d8affc5f542da853b243/1?pq-origsite=gscholar&cbl=18750&diss=y"),
+]
+EXPERIENCE = [
+ ("Research Assistant", "May 2024 – present", "Human Interaction and Robotics Group, CU Boulder. World models, tactile sensors, robotic chemistry and autonomous drone inspection."),
+ ("Senior ML / Robotics Engineer", "Jul 2025 – Jan 2026", "Foxglove. Built robotics demos, wrote tutorials and ran workshops on the Foxglove SDK."),
+ ("Teaching Assistant", "Jan 2024 – May 2026", "CU Boulder. Orbital dynamics and controls, aerospace senior projects, introductory computer science."),
+ ("Assistant Engineer", "Jul 2021 – Jan 2024", "Technology Applications Inc. Designed and built thermal straps for NASA and Army-funded programs."),
+]
+EDUCATION = [("PhD, Robotics", "2025 – present", "University of Colorado Boulder"), ("MSc, Autonomous Systems", "2025", "University of Colorado Boulder"), ("BSc, Aerospace Engineering", "2024", "University of Colorado Boulder, summa cum laude")]
+AWARDS = [
+ ("Best Presentation Finalist", "2026", "Humanoids 2026, for the conformal EIT skin"),
+ ("Best Poster Award", "2026", "Towards Large-Area Tactile Sensing Skins Workshop, ICRA 2026"),
+ ("Outstanding Paper Award", "2026", "University of Colorado Boulder, for GenTact-Prox"),
+ ("Invited talk", "2026", "Czech Technical University in Prague, on whole-body touch for robots"),
+]
+
+
+def page(title, desc, root, current, body):
+    nav = "".join(f'<a href="{h}"{" aria-current=page" if c == current else ""}>{c}</a>' for c, h in [("Home", root or "./"), ("Projects", root + "projects/")])
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="icon" href="{root}images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="{root}stylesheet.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="{root or './'}">Carson Kohlbrenner</a><nav aria-label="Main">{nav}</nav></div></header>
+<main id="main" class="wrap">
+{body}
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:{EMAIL}">Email</a><a href="{root}data_new/Carson_CV.pdf">CV</a><a href="{SCHOLAR}">Google Scholar</a><a href="{GITHUB}">GitHub</a><a href="{LINKEDIN}">LinkedIn</a><a href="{MEDIUM}">Medium</a></div></footer>
+<script src="{root}site.js"></script>
+</body>
+</html>
+"""
+
+
+def card(p, root, feature=False, h="h3"):
+    m = f"{root}media/projects/{p['slug']}"
+    return f"""<article class="card{' feature' if feature else ''}"><div class="frame"><video data-cover muted loop playsinline preload="none" poster="{m}.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="{m}.mp4" type="video/mp4"></video></div><div><{h}><a href="{root}projects/{p['slug']}/">{e(p['title'])}</a></{h}><p>{e(p['summary'])}</p><p class="when">{e(p['venue'])}</p></div></article>"""
+
+
+def rows(items):
+    return '<ul class="rows">' + "".join(f'<li><strong>{e(a)}</strong><span class="date">{e(b)}</span><span class="sub">{e(c)}</span></li>' for a, b, c in items) + "</ul>"
+
+
+def split(title, inner):
+    return f'<section class="split"><h2>{title}</h2><div class="split-body">{inner}</div></section>'
+
+
+MOTION = '<button class="motion" type="button" hidden>Pause videos</button>'
+by = {p["slug"]: p for p in PROJECTS}
+
+
+def home():
+    cards = "\n".join(card(by[s], "", i == 0) for i, s in enumerate(SELECTED))
+    pubs = '<ul class="rows">' + "".join(f'<li><strong>{f"""<a href="{e(u)}">{e(t)}</a>""" if u else e(t)}</strong><span class="date">{e(v)}</span><span class="sub">{e(a)}</span></li>' for t, v, a, u in PUBS) + f'</ul><p class="note">Workshop papers and preprints are on <a href="{SCHOLAR}">Google Scholar</a>.</p>'
+    body = f"""<div class="hero"><div><h1>Carson Kohlbrenner</h1>
+<p class="lede">I build robots that can feel what is around them, from 3D-printed skins to the policies that learn to use them. PhD student in robotics at the University of Colorado Boulder.</p>
+<ul class="contact"><li><a class="btn" href="data_new/Carson_CV.pdf">View CV</a></li><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{SCHOLAR}">Google Scholar</a></li><li><a href="{LINKEDIN}">LinkedIn</a></li></ul></div>
+<img class="portrait" src="imgs/profile/carson.jpg" alt="Carson Kohlbrenner" width="785" height="785"></div>
+<section aria-labelledby="work"><div class="section-head"><h2 id="work">Selected projects</h2>{MOTION}</div>
+<div class="grid">{cards}</div><p style="margin-top:2rem"><a href="projects/">See all {len(PROJECTS)} projects</a></p></section>
+{split("About", '<p>I work with the <a href="https://hiro-group.ronc.one/people.html">Human Interaction and Robotics Group</a>, advised by <a href="https://alessandro.ronc.one">Alessandro Roncone</a>. My research covers the whole path from hardware to behavior: designing sensors, printing and wiring them, simulating them, and training controllers that act on what they sense.</p><p>I maintain the <a href="https://hiro-group.ronc.one/gentacttoolbox">GenTact Toolbox</a>, open-source software for generating whole-body robot skins. My background is in aerospace engineering, which is where the drones and rockets come from.</p><p>Outside the lab, I golf, produce music and spend time outdoors.</p>')}
+{split("Publications", pubs)}
+{split("Experience", rows(EXPERIENCE))}
+{split("Education", rows(EDUCATION))}
+{split("Recognition", rows(AWARDS))}"""
+    return page("Carson Kohlbrenner", "Robotics PhD student at CU Boulder working on whole-body perception and humanoid reinforcement learning.", "", "Home", body)
+
+
+def listing():
+    out = f'<div class="page-title"><h1>Projects</h1><p>Robot skins, learned controllers and autonomous drones.</p></div>'
+    for i, g in enumerate([SKIN, LEARN, AUTO]):
+        out += f'<section><div class="section-head"><h2>{g}</h2>{MOTION if i == 0 else ""}</div><div class="grid">' + "\n".join(card(p, "../") for p in PROJECTS if p["group"] == g) + "</div></section>"
+    return page("Projects | Carson Kohlbrenner", "Robotics projects by Carson Kohlbrenner.", "../", "Projects", out)
+
+
+def project(i):
+    p, r = PROJECTS[i], "../../"
+    prev, nxt = PROJECTS[i - 1], PROJECTS[(i + 1) % len(PROJECTS)]
+    links = "".join(f'<a href="{e(u if u.startswith("http") else r + u)}">{e(t)}</a>' for t, u in p["links"])
+    fig = f'<figure><img src="{r}media/figures/{p["slug"]}.jpg" alt="{e(p["fig"])}" loading="lazy"><figcaption class="note">{e(p["fig"])}</figcaption></figure>' if p.get("fig") else ""
+    m = f"{r}media/projects/{p['slug']}"
+    body = f"""<div class="project"><header><h1>{e(p['title'])}</h1><p class="lede">{e(p['summary'])}</p></header>
+<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="{m}.jpg" width="1280" height="720" aria-label="{e(p['title'])} highlight video"><source src="{m}.mp4" type="video/mp4"></video><p class="note">{e(p['credit'])}</p>
+<div class="prose">{p['body']}</div>{fig}<p class="people">{e(p['people'])}.</p></div>
+<aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>{e(p['year'])}</dd><dt>Venue</dt><dd>{e(p['venue'])}</dd><dt>Role</dt><dd>{e(p['role'])}</dd><dt>Tools</dt><dd>{e(p['tools'])}</dd><dt>Links</dt><dd>{links}</dd></dl></aside></div>
+<div class="next"><a href="../{prev['slug']}/">Previous: {e(prev['title'])}</a><a href="../{nxt['slug']}/">Next: {e(nxt['title'])}</a></div>"""
+    return page(f"{p['title']} | Carson Kohlbrenner", p["summary"], r, "Projects", body)
+
+
+def write(path, text):
+    f = ROOT / path
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text, encoding="utf-8")
+
+
+if __name__ == "__main__":
+    for p in PROJECTS:
+        for ext in ("mp4", "jpg"):
+            assert (ROOT / f"media/projects/{p['slug']}.{ext}").exists(), p["slug"]
+    write("index.html", home())
+    write("projects/index.html", listing())
+    for i, p in enumerate(PROJECTS):
+        write(f"projects/{p['slug']}/index.html", project(i))
+    print(f"Built {len(PROJECTS)} project pages")
