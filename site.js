@@ -1,5 +1,6 @@
 // Cover videos: never more than one playing at a time.
-// Publication clips are separate: they all loop together while the list is on screen.
+// data-loop clips are separate: the publication clips all loop together while the list is on
+// screen, and a second video on a project page loops while it is on screen.
 // Home: a carousel of every project. The main video plays; when it ends, or an arrow is
 // pressed, the line moves up one place and the old main project joins the end of it.
 // Hovering (or tabbing to) a card in the line pauses the main video and previews that card.
@@ -8,8 +9,7 @@
   var clips = Array.prototype.slice.call(document.querySelectorAll('video[data-cover]'));
   if (!clips.length || !('IntersectionObserver' in window)) return;
   var buttons = document.querySelectorAll('.motion');
-  var thumbs = document.querySelectorAll('video[data-thumb]');
-  var thumbsVisible = false;
+  var loops = document.querySelectorAll('video[data-loop]');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var on = !reduce.matches;
   var carousel = document.querySelector('.carousel');
@@ -24,12 +24,12 @@
       else v.pause();
     });
     buttons.forEach(function (b) { b.textContent = on ? 'Pause videos' : 'Play videos'; });
-    syncThumbs();
+    syncLoops();
   }
 
-  function syncThumbs() {
-    thumbs.forEach(function (v) {
-      if (on && thumbsVisible) { var p = v.play(); if (p) p.catch(function () {}); }
+  function syncLoops() {
+    loops.forEach(function (v) {
+      if (on && v.onScreen) { var p = v.play(); if (p) p.catch(function () {}); }
       else v.pause();
     });
   }
@@ -54,10 +54,13 @@
     card.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) show(v); });
     card.addEventListener('focusout', function () { if (preview === v) show(null); });
   });
-  if (thumbs.length) new IntersectionObserver(function (entries) {
-    thumbsVisible = entries[entries.length - 1].isIntersecting;
-    syncThumbs();
-  }).observe(document.querySelector('.pubs'));
+  // A publication list starts and stops as one; a second video on a project page is on its own.
+  [document.querySelector('.pubs')].concat(Array.prototype.slice.call(document.querySelectorAll('figure video[data-loop]'))).forEach(function (el) {
+    if (el) new IntersectionObserver(function (entries) {
+      loops.forEach(function (v) { if (el.contains(v)) v.onScreen = entries[entries.length - 1].isIntersecting; });
+      syncLoops();
+    }, { threshold: el.matches('video') ? 0.35 : 0 }).observe(el);
+  });
   buttons.forEach(function (b) { b.hidden = false; b.addEventListener('click', function () { on = !on; sync(); }); });
   if (carousel) startCarousel();
   sync();

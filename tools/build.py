@@ -3,6 +3,7 @@
 
 Edit the content below, then run:  python3 tools/build.py
 Each project needs media/projects/<slug>.mp4 (cover) and <slug>.jpg (poster).
+A project with "demo" text also needs <slug>-demo.mp4 and .jpg, shown at the bottom of its page.
 """
 from html import escape as e
 from pathlib import Path
@@ -40,15 +41,22 @@ PROJECTS = [
 <h2>Papers</h2><ul><li><a href="https://arxiv.org/abs/2610.31891">Move, Don't Think: Sample-Efficient Collision Avoidance with Lossy Proximity Sensors</a>. In review, RSS 2027.</li><li>Contact Anticipation Can Reduce Collision Avoidance Sample-Efficiency. Do Robots Need World Models Workshop, CoRL 2026.</li><li>Egocentric Tactile and Proximity Sensors as Observation Priors for Humanoid Collision Avoidance. RoboTac Workshop, ICRA 2026.</li></ul>""",
   people="Papers: Carson Kohlbrenner, Niraj Pudasaini, William Xie, Naren Sivagnanadasan, Nikolaus Correll, Alessandro Roncone. Bullet Time: Niraj Pudasaini, Carson Kohlbrenner, William Xie",
   fig="Learned strategies, including one failure case: leaning straight back.", credit="Edited from the project's simulation recordings, slowed to about half speed. The dark grid scenes show learned policies with different sensor setups, with lines marking what the sensors detect. The closing red-ball scenes show the model predictive control baseline."),
- dict(slug="gentact-toolbox", group=SKIN, title="GenTact Toolbox", year="2024 – present", venue="ICRA 2025",
+ dict(slug="gentact-toolbox", group=SKIN, title="GenTact Toolbox", year="2024 – present", venue="ICRA 2025. MSc thesis, CU Boulder, 2025",
   summary="Open-source tools that turn any robot's 3D model into a printable, whole-body tactile skin.",
-  role="Lead author and primary maintainer", tools="Blender geometry nodes, Isaac Sim, ROS 2, multi-material 3D printing, Franka FR3",
-  links=[("Paper", "https://ieeexplore.ieee.org/abstract/document/11128675"), ("arXiv", "https://arxiv.org/abs/2412.00711"), ("Project page", "https://hiro-group.ronc.one/gentacttoolbox"), ("Full video", "https://youtu.be/jV-vWe4PPsM"), ("Tutorial", "https://youtu.be/qH5VpunpglI"), ("Code", "https://github.com/cKohl10/GenTact")],
+  role="Lead author and primary maintainer. The subject of my master's thesis", tools="Blender geometry nodes, Isaac Sim, ROS 2, CuRobo, multi-material 3D printing, ESP32, Franka FR3",
+  links=[("Paper", "https://ieeexplore.ieee.org/abstract/document/11128675"), ("arXiv", "https://arxiv.org/abs/2412.00711"), ("MSc thesis", "https://www.proquest.com/openview/5ccff5ba3574d8affc5f542da853b243/1?pq-origsite=gscholar&cbl=18750&diss=y"), ("Project page", "https://hiro-group.ronc.one/gentacttoolbox"), ("Full video", "https://youtu.be/jV-vWe4PPsM"), ("Tutorial", "https://youtu.be/qH5VpunpglI"), ("Code", "https://github.com/cKohl10/GenTact")],
   body="""<h2>The problem</h2><p>Tactile skins are usually modular and one-size-fits-all. They ignore the shape of the robot wearing them and the job it is doing.</p>
-<h2>What we built</h2><p>GenTact Toolbox is a design pipeline with three stages:</p><ul><li><strong>Generate.</strong> A Blender add-on grows a skin over any mesh. The designer paints where sensors should be dense or sparse.</li><li><strong>Simulate.</strong> An Isaac Sim extension loads the same skin, records contacts during a task, and suggests a better sensor layout.</li><li><strong>Fabricate.</strong> The skin, sensors and wiring come off a multi-material 3D printer as one part.</li></ul>
-<h2>Results</h2><p>We printed six capacitive skins covering a Franka Research 3 arm and used them in a live human-robot interaction demo, where detected contacts told the motion planner which regions to avoid. We also generated full-surface designs for the Unitree H1 and Go2. The toolbox is the base for the other GenTact projects on this site.</p>""",
-  people="Carson Kohlbrenner, Caleb Escobedo, S. Sandra Bae, Alexander Dickhans, Alessandro Roncone",
-  fig="One pipeline, several robots: designs for the Franka arm, Unitree H1 and Unitree Go2.", credit="Edited from the ICRA 2025 project videos."),
+<h2>What we built</h2><p>GenTact Toolbox is a design pipeline that starts from a robot's 3D model and ends with a working skin. It was published at ICRA 2025, and my master's thesis covers each step in depth.</p>
+<h3>Generate</h3><p>The designer paints two heat maps on the robot in Blender: one for where the skin should go, and one for where touch matters most. The rest is automatic, as the video above shows. The painted area is cut out, its jagged edge is smoothed with a spline, and the surface is thickened into a form-fitting shell. Sensors are then spread over it, closer together where the map is hotter, and trimmed flush with the surface.</p>
+<p>Coverage, sensor density and thickness are separate settings, so any of them can change without redoing the design.</p>
+<h3>Simulate</h3><p>An Isaac Sim extension loads the same skin, records contacts during a task, and turns them into a new density map. The next version has more sensors where contact is likely and fewer where it is not.</p>
+<h3>Fabricate</h3><p>The skin, sensors and wiring come off a multi-material 3D printer as one part, in regular and conductive plastic. A single printed wire links every sensor in a chain. Each one delays the electrical signal by a different amount, so a small microcontroller at the ends of the wire can tell which was touched.</p>
+<h2>Results</h2><ul><li>38 skin units designed for three robots: the Franka Research 3 arm, the Unitree H1 humanoid and the Unitree Go2 quadruped.</li><li>Six units printed and mounted on the Franka arm, with 30 sensors between them.</li><li>In a live demo, detected touches told the motion planner which regions to avoid. We blocked the robot by hand 64 times, and it responded correctly 82.8% of the time, by moving around the person or refusing to move.</li><li>Most misses (72.7%) came from touching the robot just as it started a motion, because the planner only checked for contact before each move.</li></ul>
+<p>The toolbox is the base for the other GenTact projects on this site.</p>""",
+  people="Paper by Carson Kohlbrenner, Caleb Escobedo, S. Sandra Bae, Alexander Dickhans and Alessandro Roncone. Thesis by Carson Kohlbrenner",
+  fig="One pipeline, several robots: designs for the Franka arm, Unitree H1 and Unitree Go2.",
+  demo="Skins generated over the whole arm, then the printed skins in use: the robot detects a touch and plans around it.",
+  credit="The cover is a new animation that runs the thesis's generation steps on the robot's 3D model, ending on a photo of the printed skins. The second video joins two clips from the ICRA 2025 project website."),
  dict(slug="conformal-eit-skin", group=SKIN, title="Conformal EIT Skin", year="2026", venue="Humanoids 2026",
   summary="A continuous printed skin that locates touch on curved surfaces, including a humanoid face.",
   role="Co-author, in collaboration with CTU Prague and TU Eindhoven", tools="Electrical impedance tomography, conductive TPU, additive manufacturing",
@@ -214,7 +222,7 @@ by = {p["slug"]: p for p in PROJECTS}
 def home():
     line = SELECTED + [p["slug"] for p in PROJECTS if p["slug"] not in SELECTED]
     cards = "\n".join(card(by[s], "", i) for i, s in enumerate(line))
-    pubs = '<ul class="rows pubs">' + "".join(f'''<li><a class="thumb" href="projects/{p}/" aria-label="{e(by[p]['title'])} project"><video data-thumb muted loop playsinline preload="none" poster="media/thumbs/{c}.jpg" width="480" height="270" aria-hidden="true" tabindex="-1"><source src="media/thumbs/{c}.mp4" type="video/mp4"></video></a><div class="pub"><strong><a href="{e(u)}">{e(t)}</a></strong><span class="date">{e(v)}</span><span class="sub">{e(a)}</span></div></li>''' for t, v, a, u, p, c in PUBS) + f'</ul><p class="note">Workshop papers and preprints are on <a href="{SCHOLAR}">Google Scholar</a>.</p>'
+    pubs = '<ul class="rows pubs">' + "".join(f'''<li><a class="thumb" href="projects/{p}/" aria-label="{e(by[p]['title'])} project"><video data-loop muted loop playsinline preload="none" poster="media/thumbs/{c}.jpg" width="480" height="270" aria-hidden="true" tabindex="-1"><source src="media/thumbs/{c}.mp4" type="video/mp4"></video></a><div class="pub"><strong><a href="{e(u)}">{e(t)}</a></strong><span class="date">{e(v)}</span><span class="sub">{e(a)}</span></div></li>''' for t, v, a, u, p, c in PUBS) + f'</ul><p class="note">Workshop papers and preprints are on <a href="{SCHOLAR}">Google Scholar</a>.</p>'
     body = f"""<div class="hero"><div><h1>Carson Kohlbrenner</h1>
 <p class="lede">I build robots that can feel what is around them, from 3D-printed skins to the policies that learn to use them. PhD student in robotics at the University of Colorado Boulder.</p>
 <ul class="contact"><li><a class="btn" href="data_new/Carson_CV.pdf">View CV</a></li><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{SCHOLAR}">Google Scholar</a></li><li><a href="{LINKEDIN}">LinkedIn</a></li></ul></div>
@@ -243,9 +251,10 @@ def project(i):
     links = "".join(f'<a href="{e(u if u.startswith("http") else r + u)}">{e(t)}</a>' for t, u in p["links"])
     fig = f'<figure><img src="{r}media/figures/{p["slug"]}.jpg" alt="{e(p["fig"])}" loading="lazy"><figcaption class="note">{e(p["fig"])}</figcaption></figure>' if p.get("fig") else ""
     m = f"{r}media/projects/{p['slug']}"
+    demo = f'<figure><video data-loop controls muted loop playsinline preload="none" poster="{m}-demo.jpg" width="1280" height="720" aria-label="{e(p["title"])} demo video"><source src="{m}-demo.mp4" type="video/mp4"></video><figcaption class="note">{e(p["demo"])}</figcaption></figure>' if p.get("demo") else ""
     body = f"""<div class="project"><header><h1>{e(p['title'])}</h1><p class="lede">{e(p['summary'])}</p></header>
 <div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="{m}.jpg" width="1280" height="720" aria-label="{e(p['title'])} highlight video"><source src="{m}.mp4" type="video/mp4"></video>
-<div class="prose">{p['body']}</div>{fig}<p class="people">{e(p['people'])}.</p></div>
+<div class="prose">{p['body']}</div>{fig}{demo}<p class="people">{e(p['people'])}.</p></div>
 <aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>{e(p['year'])}</dd><dt>Venue</dt><dd>{e(p['venue'])}</dd><dt>Role</dt><dd>{e(p['role'])}</dd><dt>Tools</dt><dd>{e(p['tools'])}</dd><dt>Links</dt><dd>{links}</dd></dl></aside></div>
 <div class="next"><a href="../{prev['slug']}/">Previous: {e(prev['title'])}</a><a href="../{nxt['slug']}/">Next: {e(nxt['title'])}</a></div>"""
     return page(f"{p['title']} | Carson Kohlbrenner", p["summary"], r, "Projects", body)
