@@ -137,7 +137,7 @@ PROJECTS = [
   people="Carson Kohlbrenner. Tactile dataset by Chen et al. (2022)",
   fig="Which shapes the model confuses: mostly the round ones.", credit="Edited from figures in the article. Tactile samples are from the Chen et al. (2022) dataset."),
 ]
-SELECTED = ["gentact-prox", "humanoid-dodgeball", "gentact-toolbox", "conformal-eit-skin", "alligatr", "self-landing-rocket", "hybrid-skin"]
+SELECTED = ["gentact-prox", "gentact-toolbox", "humanoid-dodgeball", "conformal-eit-skin"]
 
 PUBS = [
  ("Move, Don't Think: Sample-Efficient Collision Avoidance with Lossy Proximity Sensors", "In review, RSS 2027", "C. Kohlbrenner, N. Pudasaini, W. Xie, N. Sivagnanadasan, N. Correll, A. Roncone", None),
