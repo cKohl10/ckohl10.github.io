@@ -225,8 +225,8 @@ def home():
 
 def listing():
     out = f'<div class="page-title"><h1>Projects</h1><p>Robot skins, learned controllers and autonomous drones.</p></div>'
-    for i, g in enumerate([SKIN, LEARN, AUTO]):
-        out += f'<section><div class="section-head"><h2>{g}</h2>{MOTION if i == 0 else ""}</div><div class="grid">' + "\n".join(card(p, "../") for p in PROJECTS if p["group"] == g) + "</div></section>"
+    for g in [SKIN, LEARN, AUTO]:
+        out += f'<section><div class="section-head"><h2>{g}</h2></div><div class="grid">' + "\n".join(card(p, "../") for p in PROJECTS if p["group"] == g) + "</div></section>"
     return page("Projects | Carson Kohlbrenner", "Robotics projects by Carson Kohlbrenner.", "../", "Projects", out)
 
 
