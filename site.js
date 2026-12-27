@@ -1,4 +1,5 @@
 // Cover videos: never more than one playing at a time.
+// Publication clips are separate: they all loop together while the list is on screen.
 // Home: a carousel of every project. The main video plays; when it ends, or an arrow is
 // pressed, the line moves up one place and the old main project joins the end of it.
 // Hovering (or tabbing to) a card in the line pauses the main video and previews that card.
@@ -6,7 +7,9 @@
 (function () {
   var clips = Array.prototype.slice.call(document.querySelectorAll('video[data-cover]'));
   if (!clips.length || !('IntersectionObserver' in window)) return;
-  var button = document.querySelector('.motion');
+  var buttons = document.querySelectorAll('.motion');
+  var thumbs = document.querySelectorAll('video[data-thumb]');
+  var thumbsVisible = false;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
   var on = !reduce.matches;
   var carousel = document.querySelector('.carousel');
@@ -20,7 +23,15 @@
       if (on && (preview ? v === preview : v === main && mainVisible)) { var p = v.play(); if (p) p.catch(function () {}); }
       else v.pause();
     });
-    if (button) button.textContent = on ? 'Pause videos' : 'Play videos';
+    buttons.forEach(function (b) { b.textContent = on ? 'Pause videos' : 'Play videos'; });
+    syncThumbs();
+  }
+
+  function syncThumbs() {
+    thumbs.forEach(function (v) {
+      if (on && thumbsVisible) { var p = v.play(); if (p) p.catch(function () {}); }
+      else v.pause();
+    });
   }
 
   function show(v) {
@@ -43,7 +54,11 @@
     card.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) show(v); });
     card.addEventListener('focusout', function () { if (preview === v) show(null); });
   });
-  if (button) { button.hidden = false; button.addEventListener('click', function () { on = !on; sync(); }); }
+  if (thumbs.length) new IntersectionObserver(function (entries) {
+    thumbsVisible = entries[entries.length - 1].isIntersecting;
+    syncThumbs();
+  }).observe(document.querySelector('.pubs'));
+  buttons.forEach(function (b) { b.hidden = false; b.addEventListener('click', function () { on = !on; sync(); }); });
   if (carousel) startCarousel();
   sync();
 

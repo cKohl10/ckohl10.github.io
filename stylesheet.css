@@ -89,6 +89,12 @@ section{margin-bottom:4.5rem}
 .rows .date{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rows .sub{grid-column:1/-1;color:var(--muted);font-size:1rem;line-height:1.5}
 
+.pubs li{grid-template-columns:13rem minmax(0,1fr);gap:0 2rem;align-items:center}
+.pubs .pub{display:grid;grid-template-columns:1fr auto;gap:.15rem 2rem}
+.pubs .thumb{display:block;border-radius:4px;overflow:hidden;border:1px solid var(--line);background:var(--tint)}
+.pubs .thumb:hover{border-color:var(--teal)}
+.pubs video{width:100%;aspect-ratio:16/9;object-fit:cover}
+
 .page-title{padding:3.5rem 0 2.5rem;max-width:46rem}
 .page-title h1{font-size:clamp(2.2rem,5vw,3.25rem);font-weight:700;font-stretch:108%;letter-spacing:-.025em}
 .page-title p{font-size:1.2rem;margin:1rem 0 0}
@@ -121,5 +127,5 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}footer span{margin-rig
 
 @media(max-width:60rem){.grid{grid-template-columns:1fr 1fr}.card.feature{grid-template-columns:1fr}.feature h3{margin-top:1rem}}
 @media(max-width:48rem){.hero{grid-template-columns:1fr;padding:2.5rem 0}.portrait{width:8.5rem;order:-1}.split{grid-template-columns:1fr}.project{display:block;padding-top:2rem}.rail{margin-top:2.5rem}section{margin-bottom:3.5rem}}
-@media(max-width:36rem){.wrap{padding:0 1.1rem}.grid{grid-template-columns:1fr}.rows li{grid-template-columns:1fr}.lede{font-size:1.125rem}}
+@media(max-width:36rem){.wrap{padding:0 1.1rem}.grid{grid-template-columns:1fr}.rows li,.pubs .pub{grid-template-columns:1fr}.pubs li{grid-template-columns:7.5rem minmax(0,1fr);gap:0 1rem;align-items:start}.lede{font-size:1.125rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
