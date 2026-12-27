@@ -47,6 +47,38 @@ section{margin-bottom:4.5rem}
 .feature .frame{grid-row:1/2}
 .feature h3{font-size:clamp(1.5rem,2.6vw,2.1rem);font-stretch:108%;letter-spacing:-.015em;margin-top:0;margin-bottom:.75rem}
 
+/* Home carousel. Slot 0 is the main spot; slots 1, 2, 3 line up right to left below it,
+   then one card peeks in at the left edge. All other cards wait hidden beyond it. */
+.carousel{--gap:1.5rem;position:relative;display:grid;grid-template-columns:minmax(0,.25fr) repeat(3,minmax(0,1fr));gap:2.5rem var(--gap);overflow-x:clip}
+.carousel .card{grid-area:2/1;justify-self:end;width:400%;translate:calc(-100% - var(--gap));visibility:hidden}
+.carousel .card.feature{grid-area:1/1/2/-1;width:100%;translate:none;visibility:visible}
+.carousel .feature .frame{align-self:start}
+.carousel .copy{transform-origin:0 0}
+.carousel .frame{transform-origin:0 0}
+.carousel::after{content:"";grid-area:2/1;z-index:4;pointer-events:none;background:linear-gradient(90deg,var(--bg),rgb(251 252 251/.45))}
+.carousel.moving .card{pointer-events:none}
+.stage{grid-area:1/1/2/-1;align-self:start;z-index:5;display:grid;grid-template-columns:2.1fr 1fr;gap:0 2rem;pointer-events:none}
+.stage>div{aspect-ratio:16/9;display:flex;justify-content:space-between;align-items:center;padding:0 .75rem}
+.arrow{pointer-events:auto;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:rgb(13 43 42/.55);color:#fff;cursor:pointer;transition:background .15s}
+.arrow[hidden]{display:none}
+.arrow:hover{background:var(--ink)}
+.arrow:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px var(--ink)}
+@media(min-width:60.01rem){
+.carousel [data-slot="1"]{grid-column:4}.carousel [data-slot="2"]{grid-column:3}.carousel [data-slot="3"]{grid-column:2}
+.carousel :is([data-slot="1"],[data-slot="2"],[data-slot="3"]){width:100%;translate:none;visibility:visible}
+.carousel [data-slot="4"]{translate:none;visibility:visible;pointer-events:none}.carousel [data-slot="4"] .copy{visibility:hidden}}
+@media(min-width:36.01rem) and (max-width:60rem){
+.carousel{grid-template-columns:minmax(0,.25fr) repeat(2,minmax(0,1fr))}
+.carousel [data-slot="1"]{grid-column:3}.carousel [data-slot="2"]{grid-column:2}
+.carousel :is([data-slot="1"],[data-slot="2"]){width:100%;translate:none;visibility:visible}
+.carousel [data-slot="3"]{translate:none;visibility:visible;pointer-events:none}.carousel [data-slot="3"] .copy{visibility:hidden}}
+@media(max-width:36rem){
+.carousel{--gap:1rem;grid-template-columns:minmax(0,.25fr) minmax(0,1fr)}
+.carousel [data-slot="1"]{grid-column:2;width:100%;translate:none;visibility:visible}
+.carousel [data-slot="2"]{translate:none;visibility:visible;pointer-events:none}.carousel [data-slot="2"] .copy{visibility:hidden}}
+@media(max-width:60rem){.stage{grid-template-columns:1fr}.carousel .feature .copy{min-height:7.5rem}}
+@media(max-width:36rem){.carousel .feature .copy{min-height:11.75rem}}
+
 .split{display:grid;grid-template-columns:13rem 1fr;gap:1rem 2rem;border-top:1px solid var(--ink);padding-top:1rem}
 .split>h2{font-size:1.25rem;font-weight:650}
 .split-body{max-width:46rem}

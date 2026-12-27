@@ -137,6 +137,7 @@ PROJECTS = [
   people="Carson Kohlbrenner. Tactile dataset by Chen et al. (2022)",
   fig="Which shapes the model confuses: mostly the round ones.", credit="Edited from figures in the article. Tactile samples are from the Chen et al. (2022) dataset."),
 ]
+# First in the home page carousel; the remaining projects follow in PROJECTS order.
 SELECTED = ["gentact-prox", "gentact-toolbox", "humanoid-dodgeball", "conformal-eit-skin"]
 
 PUBS = [
@@ -189,9 +190,9 @@ def page(title, desc, root, current, body):
 """
 
 
-def card(p, root, feature=False, h="h3"):
+def card(p, root, slot=None, h="h3"):
     m = f"{root}media/projects/{p['slug']}"
-    return f"""<article class="card{' feature' if feature else ''}"><div class="frame"><video data-cover muted loop playsinline preload="none" poster="{m}.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="{m}.mp4" type="video/mp4"></video></div><div><{h}><a href="{root}projects/{p['slug']}/">{e(p['title'])}</a></{h}><p>{e(p['summary'])}</p><p class="when">{e(p['venue'])}</p></div></article>"""
+    return f"""<article class="card{' feature' if slot == 0 else ''}"{'' if slot is None else f' data-slot="{slot}"'}><div class="frame"><video data-cover muted loop playsinline preload="none" poster="{m}.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="{m}.mp4" type="video/mp4"></video></div><div class="copy"><{h}><a href="{root}projects/{p['slug']}/">{e(p['title'])}</a></{h}><p>{e(p['summary'])}</p><p class="when">{e(p['venue'])}</p></div></article>"""
 
 
 def rows(items):
@@ -203,18 +204,21 @@ def split(title, inner):
 
 
 MOTION = '<button class="motion" type="button" hidden>Pause videos</button>'
+ARROWS = '<div class="stage"><div>' + "".join(f'<button class="arrow" type="button" data-step="{n}" aria-label="{t} project" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="{d}" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' for n, t, d in [(-1, "Previous", "M15 5l-7 7 7 7"), (1, "Next", "M9 5l7 7-7 7")]) + "</div></div>"
 by = {p["slug"]: p for p in PROJECTS}
 
 
 def home():
-    cards = "\n".join(card(by[s], "", i == 0) for i, s in enumerate(SELECTED))
+    line = SELECTED + [p["slug"] for p in PROJECTS if p["slug"] not in SELECTED]
+    cards = "\n".join(card(by[s], "", i) for i, s in enumerate(line))
     pubs = '<ul class="rows">' + "".join(f'<li><strong>{f"""<a href="{e(u)}">{e(t)}</a>""" if u else e(t)}</strong><span class="date">{e(v)}</span><span class="sub">{e(a)}</span></li>' for t, v, a, u in PUBS) + f'</ul><p class="note">Workshop papers and preprints are on <a href="{SCHOLAR}">Google Scholar</a>.</p>'
     body = f"""<div class="hero"><div><h1>Carson Kohlbrenner</h1>
 <p class="lede">I build robots that can feel what is around them, from 3D-printed skins to the policies that learn to use them. PhD student in robotics at the University of Colorado Boulder.</p>
 <ul class="contact"><li><a class="btn" href="data_new/Carson_CV.pdf">View CV</a></li><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{SCHOLAR}">Google Scholar</a></li><li><a href="{LINKEDIN}">LinkedIn</a></li></ul></div>
 <img class="portrait" src="imgs/profile/carson.jpg" alt="Carson Kohlbrenner" width="785" height="785"></div>
-<section aria-labelledby="work"><div class="section-head"><h2 id="work">Selected projects</h2>{MOTION}</div>
-<div class="grid">{cards}</div><p style="margin-top:2rem"><a href="projects/">See all {len(PROJECTS)} projects</a></p></section>
+<section aria-labelledby="work"><div class="section-head"><h2 id="work">Projects</h2>{MOTION}</div>
+<div class="carousel">{cards}
+{ARROWS}</div><p style="margin-top:2rem"><a href="projects/">See all {len(PROJECTS)} projects</a></p></section>
 {split("About", '<p>I work with the <a href="https://hiro-group.ronc.one/people.html">Human Interaction and Robotics Group</a>, advised by <a href="https://alessandro.ronc.one">Alessandro Roncone</a>. My research covers the whole path from hardware to behavior: designing sensors, printing and wiring them, simulating them, and training controllers that act on what they sense.</p><p>I maintain the <a href="https://hiro-group.ronc.one/gentacttoolbox">GenTact Toolbox</a>, open-source software for generating whole-body robot skins. My background is in aerospace engineering, which is where the drones and rockets come from.</p><p>Outside the lab, I golf, produce music and spend time outdoors.</p>')}
 {split("Publications", pubs)}
 {split("Experience", rows(EXPERIENCE))}
