@@ -5,7 +5,7 @@ Plain static HTML, served as-is by GitHub Pages. No dependencies.
 - `tools/build.py` holds all page content and generates `index.html` and `projects/`.
 - `stylesheet.css` and `site.js` hold the styling and the cover video playback (one at a time: the home page is a carousel of every project, starting with `SELECTED`; other cards play on hover).
 - `media/projects/<slug>.mp4` and `.jpg` are each project's cover video (15 seconds; 35 for GenTact-Prox) and its poster.
-- `media/thumbs/` holds the small looping clips beside the publications (480 px copies of the cover videos; `thesis` is its own 30 second render of the generation and fabrication steps).
+- `media/thumbs/` holds the small looping clips beside the publications (480 px copies of the cover videos; `thesis` is its own 33 second render of the generation and fabrication steps).
 - `media/figures/<slug>.jpg` is an optional figure for the project page.
 
 To change or add a project, edit `PROJECTS` in `tools/build.py`, add its media, then run:
