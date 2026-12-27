@@ -28,7 +28,7 @@ PROJECTS = [
 <h2>Results</h2><ul><li>Detection ranges from 2.6 to 18 cm, depending on the sensor.</li><li>Five skin units running together on a Franka Research 3 arm.</li><li>A reactive controller that slows and moves away as a hand approaches, then resumes its motion.</li></ul>""",
   people="Carson Kohlbrenner, Anna Soukhovei, Caleb Escobedo, Nataliya Nechyporenko, Alessandro Roncone",
   fig="Generated skin, printed skin, and the sensing field around the arm.", credit="Edited from the ICRA 2026 project videos, photos and lab recordings. The design overlay and printing cutaway are rendered from the project's own Blender generator, aligned to the real robot. The glow around the arm illustrates the sensing field and is not measured data. The hand-sensing shot is sped up about 1.7x and the skin fitting slightly. The closing collision avoidance demo is uncut and plays at 4x, as labeled."),
- dict(slug="humanoid-dodgeball", group=LEARN, title="Humanoid Dodgeball", year="2025 – 2026", venue="RoboTac Workshop, ICRA 2026",
+ dict(slug="humanoid-dodgeball", ai=True, group=LEARN, title="Humanoid Dodgeball", year="2025 – 2026", venue="RoboTac Workshop, ICRA 2026",
   summary="Reinforcement learning that teaches a Unitree H1-2 to dodge thrown balls using only sensors on its body.",
   role="Lead author on the workshop paper; one of three authors on the project it grew from", tools="Isaac Lab, PPO, MuJoCo MPC, Unitree H1-2 (simulation)",
   links=[("arXiv", "https://arxiv.org/abs/2604.25554"), ("Original report (PDF)", "data_new/Bullet_Time.pdf"), ("Code", "https://github.com/cKohl10/H12_Bullet_Time")],
@@ -190,9 +190,13 @@ def page(title, desc, root, current, body):
 """
 
 
+def tag(p):
+    return '<span class="tag enhanced">Built with an AI assistant</span>' if p.get("ai") else '<span class="tag">Built without AI assistants</span>'
+
+
 def card(p, root, slot=None, h="h3"):
     m = f"{root}media/projects/{p['slug']}"
-    return f"""<article class="card{' feature' if slot == 0 else ''}"{'' if slot is None else f' data-slot="{slot}"'}><div class="frame"><video data-cover muted loop playsinline preload="none" poster="{m}.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="{m}.mp4" type="video/mp4"></video></div><div class="copy"><{h}><a href="{root}projects/{p['slug']}/">{e(p['title'])}</a></{h}><p>{e(p['summary'])}</p><p class="when">{e(p['venue'])}</p></div></article>"""
+    return f"""<article class="card{' feature' if slot == 0 else ''}"{'' if slot is None else f' data-slot="{slot}"'}><div class="frame"><video data-cover muted loop playsinline preload="none" poster="{m}.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="{m}.mp4" type="video/mp4"></video>{tag(p)}</div><div class="copy"><{h}><a href="{root}projects/{p['slug']}/">{e(p['title'])}</a></{h}><p>{e(p['summary'])}</p><p class="when">{e(p['venue'])}</p></div></article>"""
 
 
 def rows(items):
@@ -241,7 +245,7 @@ def project(i):
     fig = f'<figure><img src="{r}media/figures/{p["slug"]}.jpg" alt="{e(p["fig"])}" loading="lazy"><figcaption class="note">{e(p["fig"])}</figcaption></figure>' if p.get("fig") else ""
     m = f"{r}media/projects/{p['slug']}"
     body = f"""<div class="project"><header><h1>{e(p['title'])}</h1><p class="lede">{e(p['summary'])}</p></header>
-<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="{m}.jpg" width="1280" height="720" aria-label="{e(p['title'])} highlight video"><source src="{m}.mp4" type="video/mp4"></video><p class="note">{e(p['credit'])}</p>
+<div class="article"><div class="cover"><video data-cover controls muted loop playsinline preload="metadata" poster="{m}.jpg" width="1280" height="720" aria-label="{e(p['title'])} highlight video"><source src="{m}.mp4" type="video/mp4"></video>{tag(p)}</div><p class="note">{e(p['credit'])}</p>
 <div class="prose">{p['body']}</div>{fig}<p class="people">{e(p['people'])}.</p></div>
 <aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>{e(p['year'])}</dd><dt>Venue</dt><dd>{e(p['venue'])}</dd><dt>Role</dt><dd>{e(p['role'])}</dd><dt>Tools</dt><dd>{e(p['tools'])}</dd><dt>Links</dt><dd>{links}</dd></dl></aside></div>
 <div class="next"><a href="../{prev['slug']}/">Previous: {e(prev['title'])}</a><a href="../{nxt['slug']}/">Next: {e(nxt['title'])}</a></div>"""
