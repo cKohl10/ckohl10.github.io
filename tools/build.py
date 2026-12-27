@@ -191,7 +191,7 @@ def page(title, desc, root, current, body):
 
 
 def tag(p):
-    return '<span class="tag enhanced">AI enhanced</span>' if p.get("ai") else '<span class="tag">AI free</span>'
+    return '<span class="tag enhanced">Built with an AI assistant</span>' if p.get("ai") else '<span class="tag">Built without AI assistants</span>'
 
 
 def card(p, root, slot=None, h="h3"):
