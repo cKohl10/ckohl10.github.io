@@ -241,7 +241,7 @@ def project(i):
     fig = f'<figure><img src="{r}media/figures/{p["slug"]}.jpg" alt="{e(p["fig"])}" loading="lazy"><figcaption class="note">{e(p["fig"])}</figcaption></figure>' if p.get("fig") else ""
     m = f"{r}media/projects/{p['slug']}"
     body = f"""<div class="project"><header><h1>{e(p['title'])}</h1><p class="lede">{e(p['summary'])}</p></header>
-<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="{m}.jpg" width="1280" height="720" aria-label="{e(p['title'])} highlight video"><source src="{m}.mp4" type="video/mp4"></video><p class="note">{e(p['credit'])}</p>
+<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="{m}.jpg" width="1280" height="720" aria-label="{e(p['title'])} highlight video"><source src="{m}.mp4" type="video/mp4"></video>
 <div class="prose">{p['body']}</div>{fig}<p class="people">{e(p['people'])}.</p></div>
 <aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>{e(p['year'])}</dd><dt>Venue</dt><dd>{e(p['venue'])}</dd><dt>Role</dt><dd>{e(p['role'])}</dd><dt>Tools</dt><dd>{e(p['tools'])}</dd><dt>Links</dt><dd>{links}</dd></dl></aside></div>
 <div class="next"><a href="../{prev['slug']}/">Previous: {e(prev['title'])}</a><a href="../{nxt['slug']}/">Next: {e(nxt['title'])}</a></div>"""
