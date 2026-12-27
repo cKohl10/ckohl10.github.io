@@ -110,7 +110,7 @@ section{margin-bottom:4.5rem}
 .rail dd{margin:0 0 1.1rem;color:var(--ink);line-height:1.45}
 .rail dd a{display:table;padding:.15rem 0}
 .article{grid-column:2;grid-row:2;min-width:0}
-.article>video{width:100%;aspect-ratio:16/9;background:#000;border-radius:4px}
+.article>video,.article figure video{width:100%;aspect-ratio:16/9;background:var(--tint);border:1px solid var(--line);border-radius:4px}
 .note{color:var(--muted);font-size:.95rem;line-height:1.5;margin:.7rem 0 0;max-width:44rem}
 .prose{max-width:44rem;margin-top:2.75rem;font-size:1.125rem;line-height:1.65}
 .prose h2{font-size:1.5rem;font-weight:650;margin:2.25rem 0 .75rem}
@@ -118,6 +118,7 @@ section{margin-bottom:4.5rem}
 .prose ul{padding-left:1.2rem;margin:0 0 1rem}.prose li{margin-bottom:.5rem}
 .article figure{margin:2.5rem 0 0}
 .article figure img{border:1px solid var(--line);border-radius:4px;background:#fff;max-height:44rem;width:auto}
+.prose h3{font-size:1.15rem;font-weight:650;margin:1.5rem 0 .4rem}
 .people{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1.25rem;max-width:44rem;color:var(--muted);font-size:1rem}
 .next{display:flex;justify-content:space-between;gap:2rem;border-top:1px solid var(--ink);margin:4rem 0;padding-top:1.25rem}
 .next a{padding:.4rem 0}.next a:last-child{text-align:right}
