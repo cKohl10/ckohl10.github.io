@@ -230,7 +230,7 @@ def home():
 <section aria-labelledby="work"><div class="section-head"><h2 id="work">Projects</h2>{MOTION}</div>
 <div class="carousel">{cards}
 {ARROWS}</div><p style="margin-top:2rem"><a href="projects/">See all {len(PROJECTS)} projects</a></p></section>
-{split("About", '<p>I work with the <a href="https://hiro-group.ronc.one/people.html">Human Interaction and Robotics Group</a>, advised by <a href="https://alessandro.ronc.one">Alessandro Roncone</a>. My research covers the whole path from hardware to behavior: designing sensors, printing and wiring them, simulating them, and training controllers that act on what they sense.</p><p>I maintain the <a href="https://hiro-group.ronc.one/gentacttoolbox">GenTact Toolbox</a>, open-source software for generating whole-body robot skins. My background is in aerospace engineering, which is where the drones and rockets come from.</p><p>Outside the lab, I golf, produce music and spend time outdoors.</p>')}
+{split("About", '<p>I am a second-year PhD student with a research focus on whole-body perception and humanoid reinforcement learning. My research centers around the development of novel perception systems and multi-modal learning architectures to optimize robot training performance. My research contributions include task-driven design optimization of whole-body artificial skins, a variety of whole-body tactile and proximity sensors, and proximity world models that anticipate contact before it happens.</p>')}
 <section aria-labelledby="pubs"><div class="section-head"><h2 id="pubs">Publications</h2>{MOTION}</div>{pubs}</section>
 {split("Experience", rows(EXPERIENCE))}
 {split("Education", rows(EDUCATION))}
