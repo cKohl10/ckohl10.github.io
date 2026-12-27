@@ -142,12 +142,13 @@ PROJECTS = [
 # First in the home page carousel; the remaining projects follow in PROJECTS order.
 SELECTED = ["gentact-prox", "gentact-toolbox", "humanoid-dodgeball", "conformal-eit-skin"]
 
+# title, venue, authors, link, project page, clip in media/thumbs
 PUBS = [
- ("Move, Don't Think: Sample-Efficient Collision Avoidance with Lossy Proximity Sensors", "In review, RSS 2027", "C. Kohlbrenner, N. Pudasaini, W. Xie, N. Sivagnanadasan, N. Correll, A. Roncone", "https://arxiv.org/abs/2610.31891"),
- ("Design, Mapping, and Contact Anticipation with 3D-printed Whole-Body Tactile and Proximity Sensors", "ICRA 2026", "C. Kohlbrenner, A. Soukhovei, C. Escobedo, N. Nechyporenko, A. Roncone", "https://ieeexplore.ieee.org/abstract/document/11695936"),
- ("Toward Geometry-Scalable Whole-Body Touch for Humanoids: A 3D-Printed Conformal EIT Skin", "Humanoids 2026", "H. Chen, C. Kohlbrenner, J. Kubik, L. Rustler, A. Dickhans, K. Bartunek, A. Roncone, H. Lee, M. Hoffmann", "https://arxiv.org/abs/2608.02080"),
- ("GenTact Toolbox: A Computational Design Pipeline to Procedurally Generate Context-Driven 3D Printed Whole-Body Artificial Skins", "ICRA 2025", "C. Kohlbrenner, C. Escobedo, S. S. Bae, A. Dickhans, A. Roncone", "https://ieeexplore.ieee.org/abstract/document/11128675"),
- ("Procedurally Generated Whole-Body Artificial Skins for Robot Applications", "MSc thesis, 2025", "C. Kohlbrenner", "https://www.proquest.com/openview/5ccff5ba3574d8affc5f542da853b243/1?pq-origsite=gscholar&cbl=18750&diss=y"),
+ ("Move, Don't Think: Sample-Efficient Collision Avoidance with Lossy Proximity Sensors", "In review, RSS 2027", "C. Kohlbrenner, N. Pudasaini, W. Xie, N. Sivagnanadasan, N. Correll, A. Roncone", "https://arxiv.org/abs/2610.31891", "humanoid-dodgeball", "humanoid-dodgeball"),
+ ("Design, Mapping, and Contact Anticipation with 3D-printed Whole-Body Tactile and Proximity Sensors", "ICRA 2026", "C. Kohlbrenner, A. Soukhovei, C. Escobedo, N. Nechyporenko, A. Roncone", "https://ieeexplore.ieee.org/abstract/document/11695936", "gentact-prox", "gentact-prox"),
+ ("Toward Geometry-Scalable Whole-Body Touch for Humanoids: A 3D-Printed Conformal EIT Skin", "Humanoids 2026", "H. Chen, C. Kohlbrenner, J. Kubik, L. Rustler, A. Dickhans, K. Bartunek, A. Roncone, H. Lee, M. Hoffmann", "https://arxiv.org/abs/2608.02080", "conformal-eit-skin", "conformal-eit-skin"),
+ ("GenTact Toolbox: A Computational Design Pipeline to Procedurally Generate Context-Driven 3D Printed Whole-Body Artificial Skins", "ICRA 2025", "C. Kohlbrenner, C. Escobedo, S. S. Bae, A. Dickhans, A. Roncone", "https://ieeexplore.ieee.org/abstract/document/11128675", "gentact-toolbox", "gentact-toolbox"),
+ ("Procedurally Generated Whole-Body Artificial Skins for Robot Applications", "MSc thesis, 2025", "C. Kohlbrenner", "https://www.proquest.com/openview/5ccff5ba3574d8affc5f542da853b243/1?pq-origsite=gscholar&cbl=18750&diss=y", "gentact-toolbox", "thesis"),
 ]
 EXPERIENCE = [
  ("Research Assistant", "May 2024 – present", "Human Interaction and Robotics Group, CU Boulder. World models, tactile sensors, robotic chemistry and autonomous drone inspection."),
@@ -213,7 +214,7 @@ by = {p["slug"]: p for p in PROJECTS}
 def home():
     line = SELECTED + [p["slug"] for p in PROJECTS if p["slug"] not in SELECTED]
     cards = "\n".join(card(by[s], "", i) for i, s in enumerate(line))
-    pubs = '<ul class="rows">' + "".join(f'<li><strong>{f"""<a href="{e(u)}">{e(t)}</a>""" if u else e(t)}</strong><span class="date">{e(v)}</span><span class="sub">{e(a)}</span></li>' for t, v, a, u in PUBS) + f'</ul><p class="note">Workshop papers and preprints are on <a href="{SCHOLAR}">Google Scholar</a>.</p>'
+    pubs = '<ul class="rows pubs">' + "".join(f'''<li><a class="thumb" href="projects/{p}/" aria-label="{e(by[p]['title'])} project"><video data-thumb muted loop playsinline preload="none" poster="media/thumbs/{c}.jpg" width="480" height="270" aria-hidden="true" tabindex="-1"><source src="media/thumbs/{c}.mp4" type="video/mp4"></video></a><div class="pub"><strong><a href="{e(u)}">{e(t)}</a></strong><span class="date">{e(v)}</span><span class="sub">{e(a)}</span></div></li>''' for t, v, a, u, p, c in PUBS) + f'</ul><p class="note">Workshop papers and preprints are on <a href="{SCHOLAR}">Google Scholar</a>.</p>'
     body = f"""<div class="hero"><div><h1>Carson Kohlbrenner</h1>
 <p class="lede">I build robots that can feel what is around them, from 3D-printed skins to the policies that learn to use them. PhD student in robotics at the University of Colorado Boulder.</p>
 <ul class="contact"><li><a class="btn" href="data_new/Carson_CV.pdf">View CV</a></li><li><a href="mailto:{EMAIL}">Email</a></li><li><a href="{GITHUB}">GitHub</a></li><li><a href="{SCHOLAR}">Google Scholar</a></li><li><a href="{LINKEDIN}">LinkedIn</a></li></ul></div>
@@ -222,7 +223,7 @@ def home():
 <div class="carousel">{cards}
 {ARROWS}</div><p style="margin-top:2rem"><a href="projects/">See all {len(PROJECTS)} projects</a></p></section>
 {split("About", '<p>I work with the <a href="https://hiro-group.ronc.one/people.html">Human Interaction and Robotics Group</a>, advised by <a href="https://alessandro.ronc.one">Alessandro Roncone</a>. My research covers the whole path from hardware to behavior: designing sensors, printing and wiring them, simulating them, and training controllers that act on what they sense.</p><p>I maintain the <a href="https://hiro-group.ronc.one/gentacttoolbox">GenTact Toolbox</a>, open-source software for generating whole-body robot skins. My background is in aerospace engineering, which is where the drones and rockets come from.</p><p>Outside the lab, I golf, produce music and spend time outdoors.</p>')}
-{split("Publications", pubs)}
+<section aria-labelledby="pubs"><div class="section-head"><h2 id="pubs">Publications</h2>{MOTION}</div>{pubs}</section>
 {split("Experience", rows(EXPERIENCE))}
 {split("Education", rows(EDUCATION))}
 {split("Recognition", rows(AWARDS))}"""
@@ -260,6 +261,9 @@ if __name__ == "__main__":
     for p in PROJECTS:
         for ext in ("mp4", "jpg"):
             assert (ROOT / f"media/projects/{p['slug']}.{ext}").exists(), p["slug"]
+    for *_, c in PUBS:
+        for ext in ("mp4", "jpg"):
+            assert (ROOT / f"media/thumbs/{c}.{ext}").exists(), c
     write("index.html", home())
     write("projects/index.html", listing())
     for i, p in enumerate(PROJECTS):
