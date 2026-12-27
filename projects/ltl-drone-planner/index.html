@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search and Rescue Drone Planner | Carson Kohlbrenner</title>
+<meta name="description" content="Turns a map of a forest into a flight plan that visits targets in order and avoids the trees.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/" aria-current=page>Projects</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="project"><header><h1>Search and Rescue Drone Planner</h1><p class="lede">Turns a map of a forest into a flight plan that visits targets in order and avoids the trees.</p></header>
+<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="../../media/projects/ltl-drone-planner.jpg" width="1280" height="720" aria-label="Search and Rescue Drone Planner highlight video"><source src="../../media/projects/ltl-drone-planner.mp4" type="video/mp4"></video>
+<div class="prose"><h2>The problem</h2><p>Searching a dense forest on foot is slow. We wanted an operator to mark regions on a satellite image, set their priority, and get back a flight plan.</p>
+<h2>How it works</h2><p>The image becomes a map of open ground and obstacles. The mission, such as visiting three regions in a set order, is written in linear temporal logic. A planner built on OMPL then searches for a collision-free path that satisfies it, and the waypoints go to an ArduCopter autopilot through ROS.</p>
+<h2>Results</h2><p>In a simulated Gazebo forest, the quadcopter flew the planned route and reached each point of interest without a collision.</p></div><p class="people">Carson Kohlbrenner, Nolan Stevenson.</p></div>
+<aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>2023</dd><dt>Venue</dt><dd>Algorithmic Motion Planning</dd><dt>Role</dt><dd>One of two authors</dd><dt>Tools</dt><dd>Linear temporal logic, OMPL, C++, ROS, ArduCopter, Gazebo</dd><dt>Links</dt><dd><a href="https://www.youtube.com/watch?v=m26Y-9Ag40A">Full video</a><a href="../../data_new/Drone_LTL_Planner_Paper.pdf">Report (PDF)</a><a href="https://github.com/cKohl10/Drone_LTL_Planner">Code</a></dd></dl></aside></div>
+<div class="next"><a href="../self-landing-rocket/">Previous: Self-Landing Rocket</a><a href="../euroc-slam/">Next: Drone SLAM in Foxglove</a></div>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="../../site.js"></script>
+</body>
+</html>

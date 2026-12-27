@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLIP for Touch | Carson Kohlbrenner</title>
+<meta name="description" content="Training a vision-language model from scratch to name objects by how they feel.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/" aria-current=page>Projects</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="project"><header><h1>CLIP for Touch</h1><p class="lede">Training a vision-language model from scratch to name objects by how they feel.</p></header>
+<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="../../media/projects/tactile-clip.jpg" width="1280" height="720" aria-label="CLIP for Touch highlight video"><source src="../../media/projects/tactile-clip.mp4" type="video/mp4"></video>
+<div class="prose"><h2>What it covers</h2><p>CLIP learns to match images with text. This tutorial applies the same idea to images from an optical tactile sensor, so a model can pick the description that best matches what the sensor is pressing on.</p>
+<h2>How it works</h2><p>The dataset holds real and simulated touches of 18 shapes. The tutorial covers loading and augmenting the data, training the image and text encoders together, and classifying new touches.</p>
+<h2>Results</h2><p>The best model named the right shape 70% of the time across 18 options. Convolutional networks reach about 97% on the same data, and the article explains why: CLIP trained from scratch needs far more examples, so starting from a pre-trained encoder is the natural next step.</p></div><figure><img src="../../media/figures/tactile-clip.jpg" alt="Which shapes the model confuses: mostly the round ones." loading="lazy"><figcaption class="note">Which shapes the model confuses: mostly the round ones.</figcaption></figure><p class="people">Carson Kohlbrenner. Tactile dataset by Chen et al. (2022).</p></div>
+<aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>2024</dd><dt>Venue</dt><dd>Medium tutorial</dd><dt>Role</dt><dd>Author</dd><dt>Tools</dt><dd>PyTorch, vision transformers, contrastive learning, GelSight data</dd><dt>Links</dt><dd><a href="https://medium.com/correll-lab/training-clip-to-recognize-objects-with-tactile-sensors-8e4f480027a3">Article</a><a href="https://colab.research.google.com/drive/1iYD2WDOGnPQSRmr0qXOLSl3eMh7S1IXt?usp=sharing">Notebook</a></dd></dl></aside></div>
+<div class="next"><a href="../varskin/">Previous: VARSkin</a><a href="../gentact-prox/">Next: GenTact-Prox</a></div>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="../../site.js"></script>
+</body>
+</html>

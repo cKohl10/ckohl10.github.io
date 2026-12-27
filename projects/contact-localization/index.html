@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learned Contact Localization | Carson Kohlbrenner</title>
+<meta name="description" content="A small neural network that finds where a curved skin was touched, without knowing its sensor layout.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/" aria-current=page>Projects</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="project"><header><h1>Learned Contact Localization</h1><p class="lede">A small neural network that finds where a curved skin was touched, without knowing its sensor layout.</p></header>
+<div class="article"><video data-cover controls muted loop playsinline preload="metadata" poster="../../media/projects/contact-localization.jpg" width="1280" height="720" aria-label="Learned Contact Localization highlight video"><source src="../../media/projects/contact-localization.mp4" type="video/mp4"></video>
+<div class="prose"><h2>The problem</h2><p>Most methods for locating touch assume a flat surface with evenly spaced sensors. Robot bodies are rarely flat, and sensors shift when a skin is stretched over them.</p>
+<h2>What we did</h2><p>We cast a cone-shaped silicone skin with 64 sensing points at unknown, uneven positions. A short calibration records touches at known locations, and a compact neural network learns to map the raw readings to a point on the surface.</p>
+<h2>Results</h2><p>The model locates touch with an error of 5.7 ± 3.0 mm, close to the acuity of a human fingertip (about 4 mm), and never needs to be told where its sensors are.</p></div><p class="people">Carson Kohlbrenner, Mitchell Murray, Yutong Zhang, Caleb Escobedo, Thomas Dunnington, Nolan Stevenson, Nikolaus Correll, Alessandro Roncone.</p></div>
+<aside class="rail"><a class="back" href="../">All projects</a><dl><dt>Year</dt><dd>2024</dd><dt>Venue</dt><dd>Touch Processing Workshop, NeurIPS 2024</dd><dt>Role</dt><dd>Lead author (shared first authorship)</dd><dt>Tools</dt><dd>Mutual capacitance sensing, neural networks, silicone casting, Arduino</dd><dt>Links</dt><dd><a href="https://arxiv.org/abs/2412.00689">arXiv</a><a href="https://github.com/HIRO-group/TactileContactLocalization">Code</a></dd></dl></aside></div>
+<div class="next"><a href="../form-fitting-tof/">Previous: Form-Fitting Depth Sensors</a><a href="../varskin/">Next: VARSkin</a></div>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="../../site.js"></script>
+</body>
+</html>
