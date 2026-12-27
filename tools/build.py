@@ -27,8 +27,8 @@ PROJECTS = [
 <p>Because the electrodes are irregular, there is no simple formula for what each one can see. We had a robot sweep an object over every unit, then trained an ensemble of 100 neural networks to predict where a nearby object is and how certain that prediction is. The result is a map of the space around the body where the skin can be trusted.</p>
 <h2>Results</h2><ul><li>Detection ranges from 2.6 to 18 cm, depending on the sensor.</li><li>Five skin units running together on a Franka Research 3 arm.</li><li>A reactive controller that slows and moves away as a hand approaches, then resumes its motion.</li></ul>""",
   people="Carson Kohlbrenner, Anna Soukhovei, Caleb Escobedo, Nataliya Nechyporenko, Alessandro Roncone",
-  fig="Generated skin, printed skin, and the sensing field around the arm.", credit="Edited from the ICRA 2026 project videos. Robot footage is shown at 2x, as labeled."),
- dict(slug="humanoid-dodgeball", group=LEARN, title="Humanoid Dodgeball", year="2025 – 2026", venue="RoboTac Workshop, ICRA 2026", stills=True,
+  fig="Generated skin, printed skin, and the sensing field around the arm.", credit="Edited from the ICRA 2026 project videos and lab recordings. The hand-sensing and skin-fitting shots are sped up, by up to 2x."),
+ dict(slug="humanoid-dodgeball", group=LEARN, title="Humanoid Dodgeball", year="2025 – 2026", venue="RoboTac Workshop, ICRA 2026",
   summary="Reinforcement learning that teaches a Unitree H1-2 to dodge thrown balls using only sensors on its body.",
   role="Lead author on the workshop paper; one of three authors on the project it grew from", tools="Isaac Lab, PPO, MuJoCo MPC, Unitree H1-2 (simulation)",
   links=[("arXiv", "https://arxiv.org/abs/2604.25554"), ("Original report (PDF)", "data_new/Bullet_Time.pdf"), ("Code", "https://github.com/cKohl10/H12_Bullet_Time")],
@@ -37,7 +37,7 @@ PROJECTS = [
 <p>The work began as a deep reinforcement learning course project, named Bullet Time, that compared learned policies with model predictive control.</p>
 <h2>Results</h2><ul><li>Raw proximity readings can stand in for knowing exactly where the ball is, as long as the sensors see far enough.</li><li>Sparse, non-directional signals learned more efficiently than dense, directional ones.</li><li>In the original project, the best learned policies avoided more than 95% of projectiles. The best model predictive control baseline avoided 31%.</li></ul>""",
   people="Workshop paper: Carson Kohlbrenner, Niraj Pudasaini, William Xie, Naren Sivagnanadasan, Nikolaus Correll, Alessandro Roncone. Bullet Time: Niraj Pudasaini, Carson Kohlbrenner, William Xie",
-  fig="Learned strategies, including one failure case: leaning straight back.", credit="Edited from figures in the paper and report. The dodges are the paper's still frames played in sequence."),
+  fig="Learned strategies, including one failure case: leaning straight back.", credit="Edited from the project's simulation recordings, slowed to about half speed. The dark grid scenes show learned policies with different sensor setups, with lines marking what the sensors detect. The closing red-ball scenes show the model predictive control baseline."),
  dict(slug="gentact-toolbox", group=SKIN, title="GenTact Toolbox", year="2024 – present", venue="ICRA 2025",
   summary="Open-source tools that turn any robot's 3D model into a printable, whole-body tactile skin.",
   role="Lead author and primary maintainer", tools="Blender geometry nodes, Isaac Sim, ROS 2, multi-material 3D printing, Franka FR3",
