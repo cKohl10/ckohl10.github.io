@@ -119,7 +119,7 @@ PROJECTS = [
 <h2>Results</h2><ul><li>Eight depth imagers on one forearm skin, made with $3.70 of filament.</li><li>Obstacles captured up to 3.5 m away, with enough detail to show the hole in a roll of tape.</li><li>Readings were taken after more than ten removals and refits, without manual recalibration.</li></ul>""",
   people="Anna Soukhovei, Carson Kohlbrenner, Caleb Escobedo, Alexander Gholmieh, Alexander Dickhans, Alessandro Roncone",
   fig="From sensor and robot models to a mounted skin, with point clouds beside the real scene.", credit="Edited from photos and figures in the paper."),
- dict(slug="contact-localization", group=SKIN, title="Learned Contact Localization", year="2024", venue="Touch Processing Workshop, NeurIPS 2024", stills=True,
+ dict(slug="contact-localization", group=SKIN, title="Learned Contact Localization", year="2024", venue="Touch Processing Workshop, NeurIPS 2024",
   summary="A small neural network that finds where a curved skin was touched, without knowing its sensor layout.",
   role="Lead author (shared first authorship)", tools="Mutual capacitance sensing, neural networks, silicone casting, Arduino",
   links=[("arXiv", "https://arxiv.org/abs/2412.00689"), ("Code", "https://github.com/HIRO-group/TactileContactLocalization")],
@@ -127,7 +127,7 @@ PROJECTS = [
 <h2>What we did</h2><p>We cast a cone-shaped silicone skin with 64 sensing points at unknown, uneven positions. A short calibration records touches at known locations, and a compact neural network learns to map the raw readings to a point on the surface.</p>
 <h2>Results</h2><p>The model locates touch with an error of 5.7 ± 3.0 mm, close to the acuity of a human fingertip (about 4 mm), and never needs to be told where its sensors are.</p>""",
   people="Carson Kohlbrenner, Mitchell Murray, Yutong Zhang, Caleb Escobedo, Thomas Dunnington, Nolan Stevenson, Nikolaus Correll, Alessandro Roncone",
-  credit="Edited from figures in the paper."),
+  credit="Real footage of the skin being touched, at 1.5x, beside an illustrative render. The render's contact point is traced from the fingertip in the footage. It is not the network's recorded output."),
  dict(slug="varskin", group=SKIN, title="VARSkin", year="2023 – 2024", venue="arXiv preprint", stills=True,
   summary="A flexible skin with uneven sensor density, and a method for finding its hidden sensors to within 2 mm.",
   role="Lead author", tools="Mutual capacitance sensing, silicone casting, signal processing",
