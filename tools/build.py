@@ -145,7 +145,7 @@ PROJECTS = [
   fig="Which shapes the model confuses: mostly the round ones.", credit="Edited from figures in the article. Tactile samples are from the Chen et al. (2022) dataset."),
 ]
 # First in the home page carousel; the remaining projects follow in PROJECTS order.
-SELECTED = ["gentact-prox", "gentact-toolbox", "humanoid-dodgeball", "conformal-eit-skin"]
+SELECTED = ["gentact-prox", "gentact-toolbox", "humanoid-dodgeball", "conformal-eit-skin", "contact-localization"]
 
 # title, venue, authors, link, project page, clip in media/thumbs
 PUBS = [
