@@ -5,6 +5,7 @@ Edit the content below, then run:  python3 tools/build.py
 Each project needs media/projects/<slug>.mp4 (cover) and <slug>.jpg (poster).
 A project with "demo" text also needs <slug>-demo.mp4 and .jpg, shown at the bottom of its page.
 """
+import re
 from html import escape as e
 from pathlib import Path
 
@@ -66,15 +67,20 @@ PROJECTS = [
 <h2>Results</h2><ul><li>6 mm mean localization error over 18 contact positions on a curved prototype, with no supervised post-processing.</li><li>Shown on a flat patch, a U-shaped patch and a patch shaped like the iCub humanoid's face.</li><li>Best Presentation Finalist at Humanoids 2026.</li></ul>""",
   people="Haofeng Chen, Carson Kohlbrenner, Jiri Kubik, Lukas Rustler, Alexander Dickhans, Karel Bartunek, Alessandro Roncone, Hyosang Lee, Matej Hoffmann",
   credit="Edited from the paper's accompanying video by the Humanoid and Cognitive Robotics group, CTU Prague. Shown at 3x, as labeled."),
- dict(slug="hybrid-skin", group=SKIN, title="Hybrid Touch and Depth Skin", year="2026", venue="Tactile Skins Workshop, ICRA 2026", stills=True,
-  summary="Forty sensing elements on one arm that combine touch, proximity and depth under a soft cover.",
-  role="Lead author", tools="Time-of-flight imagers, self-capacitance, TPU and conductive PLA, ESP32-C6, Franka FR3",
-  links=[("arXiv", "https://arxiv.org/abs/2604.25563"), ("GenTact Toolbox", "https://hiro-group.ronc.one/gentacttoolbox")],
-  body="""<h2>The problem</h2><p>Earlier printed skins used one kind of sensor and hard plastic. That limits what they can detect and makes contact harsher than it needs to be.</p>
-<h2>What we built</h2><p>Each unit stacks three layers: printed capacitive rings for touch and close range, time-of-flight imagers for depth up to 4 m, and a flexible cover that absorbs impact. Threaded inserts connect the printed traces straight to the electronics, replacing hand-run wires.</p>
-<h2>Results</h2><ul><li>Six units with 40 sensing elements deployed over a Franka Research 3 arm.</li><li>Live point clouds of approaching people, storage bins and a cluttered cabinet, seen from the arm itself.</li><li>With the soft cover on, the capacitive signal rises as the skin is squeezed, giving a cue for pressure.</li></ul>""",
-  people="Carson Kohlbrenner, Caleb Escobedo, Sayak Ray, Alexander Dickhans, Anna Soukhovei, Nickolaus Jackoski, Lyle Antieau, Alessandro Roncone",
-  fig="The sensorized arm in three scenes, with the matching point clouds below.", credit="Edited from photos and figures in the paper."),
+ dict(slug="hybrid-skin", group=SKIN, title="Hybrid Touch and Depth Skin", year="2025 – 2026", venue="Workshops at ICRA 2026 and Humanoids 2025", stills=True,
+  summary="Form-fitting depth sensors that need no calibration, later combined with touch and proximity under a soft cover.",
+  role="Lead author (hybrid skin), co-author (form-fitting depth sensors)", tools="Time-of-flight imagers, self-capacitance, Blender, 3D printing, TPU and conductive PLA, ESP32-C6, ROS, Franka FR3",
+  links=[("Hybrid skin paper", "https://arxiv.org/abs/2604.25563"), ("Depth sensor paper", "https://arxiv.org/abs/2603.23725"), ("GenTact Toolbox", "https://hiro-group.ronc.one/gentacttoolbox")],
+  body="""<h2>The problem</h2><p>A sensor on a robot's arm is only useful if you know exactly where it is and where it points, and working that out by hand is slow and error-prone. Earlier printed skins also used one kind of sensor and hard plastic, which limits what they can detect and makes contact harsher than it needs to be.</p>
+<p>We took these on in two steps: first depth sensors that fit the robot, then a full skin that adds touch and a soft cover.</p>
+<h2>Step one: form-fitting depth sensors (2025)</h2><p>The skin is generated to fit one specific link of the robot, with a snap-in mount for each circuit board. Every sensor's position is known from the design, so there is nothing left to calibrate.</p>
+<ul><li>Eight depth imagers on one forearm skin, made with $3.70 of filament.</li><li>Obstacles captured up to 3.5 m away, with enough detail to show the hole in a roll of tape.</li><li>Readings were taken after more than ten removals and refits, without manual recalibration.</li></ul>
+<h2>Step two: the hybrid skin (2026)</h2><p>Each unit stacks three layers: printed capacitive rings for touch and close range, time-of-flight imagers for depth up to 4 m, and a flexible cover that absorbs impact. Threaded inserts connect the printed traces straight to the electronics, replacing hand-run wires.</p>
+<ul><li>Six units with 40 sensing elements deployed over a Franka Research 3 arm.</li><li>Live point clouds of approaching people, storage bins and a cluttered cabinet, seen from the arm itself.</li><li>With the soft cover on, the capacitive signal rises as the skin is squeezed, giving a cue for pressure.</li></ul>""",
+  people="Hybrid skin by Carson Kohlbrenner, Caleb Escobedo, Sayak Ray, Alexander Dickhans, Anna Soukhovei, Nickolaus Jackoski, Lyle Antieau and Alessandro Roncone. Form-fitting depth sensors by Anna Soukhovei, Carson Kohlbrenner, Caleb Escobedo, Alexander Gholmieh, Alexander Dickhans and Alessandro Roncone",
+  fig="The hybrid skin in three scenes, with the matching point clouds below.",
+  demo="The first version: form-fitting depth sensors on the forearm, with point clouds beside the real scene.",
+  credit="Both videos are edited from photos and figures in the papers."),
  dict(slug="alligatr", group=AUTO, title="ALLIGATR Drone", year="2023 – 2024", venue="CU Boulder senior capstone",
   summary="An autonomous quadrotor that finds, tracks and localizes ground vehicles to within 2 m.",
   role="Sensing team lead and CFO", tools="Jetson Nano, ROS, ArduPilot, OpenCV, Gazebo, dual cameras",
@@ -110,15 +116,6 @@ PROJECTS = [
 <h2>What you see</h2><p>The video follows the Machine Hall 01 sequence. The map and flight path build up on the left, next to the drone model, the tracked camera features and the raw inertial signals.</p>""",
   people="Carson Kohlbrenner, for Foxglove. Dataset by ETH Zurich",
   fig="The reconstructed machine hall and the drone's path through it.", credit="Edited from the tutorial's video."),
- dict(slug="form-fitting-tof", group=SKIN, title="Form-Fitting Depth Sensors", year="2025", venue="ConRich Workshop, Humanoids 2025", stills=True,
-  summary="Printed mounts that hold depth sensors in known positions, so the robot needs no calibration.",
-  role="Co-author", tools="Time-of-flight imagers, Blender, 3D printing, ESP32-C6, ROS, Franka FR3",
-  links=[("arXiv", "https://arxiv.org/abs/2603.23725"), ("GenTact Toolbox", "https://hiro-group.ronc.one/gentacttoolbox")],
-  body="""<h2>The problem</h2><p>A sensor on a robot's arm is only useful if you know exactly where it is and where it points. Working that out by hand is slow and error-prone.</p>
-<h2>What we built</h2><p>The skin is generated to fit one specific link of the robot, with a snap-in mount for each circuit board. Every sensor's position is known from the design, so there is nothing left to calibrate.</p>
-<h2>Results</h2><ul><li>Eight depth imagers on one forearm skin, made with $3.70 of filament.</li><li>Obstacles captured up to 3.5 m away, with enough detail to show the hole in a roll of tape.</li><li>Readings were taken after more than ten removals and refits, without manual recalibration.</li></ul>""",
-  people="Anna Soukhovei, Carson Kohlbrenner, Caleb Escobedo, Alexander Gholmieh, Alexander Dickhans, Alessandro Roncone",
-  fig="From sensor and robot models to a mounted skin, with point clouds beside the real scene.", credit="Edited from photos and figures in the paper."),
  dict(slug="contact-localization", group=SKIN, title="Learned Contact Localization", year="2024", venue="Touch Processing Workshop, NeurIPS 2024",
   summary="A small neural network that finds where a curved skin was touched, without knowing its sensor layout.",
   role="Lead author (shared first authorship)", tools="Mutual capacitance sensing, neural networks, silicone casting, Arduino",
@@ -165,6 +162,9 @@ EXPERIENCE = [
  ("Assistant Engineer", "Jul 2021 – Jan 2024", "Technology Applications Inc. Designed and built thermal straps for NASA and Army-funded programs."),
 ]
 EDUCATION = [("PhD, Robotics", "2025 – present", "University of Colorado Boulder"), ("MSc, Autonomous Systems", "2025", "University of Colorado Boulder"), ("BSc, Aerospace Engineering", "2024", "University of Colorado Boulder, summa cum laude")]
+# Old project pages that moved: {old slug: new slug}.
+MOVED = {"form-fitting-tof": "hybrid-skin"}
+
 AWARDS = [
  ("Best Presentation Finalist", "2026", "Humanoids 2026, for the conformal EIT skin"),
  ("Best Poster Award", "2026", "Towards Large-Area Tactile Sensing Skins Workshop, ICRA 2026"),
@@ -201,9 +201,19 @@ def page(title, desc, root, current, body):
 """
 
 
+def when(p):
+    return p["venue"] if re.search(r"\d{4}", p["venue"]) else f"{p['venue']}, {p['year']}"
+
+
+def newest(p):
+    """Sort key: latest year first, then latest start year."""
+    y = [int(n) for n in re.findall(r"\d{4}", p["year"])]
+    return -y[-1], -y[0]
+
+
 def card(p, root, slot=None, h="h3"):
     m = f"{root}media/projects/{p['slug']}"
-    return f"""<article class="card{' feature' if slot == 0 else ''}"{'' if slot is None else f' data-slot="{slot}"'}><div class="frame"><video data-cover muted loop playsinline preload="none" poster="{m}.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="{m}.mp4" type="video/mp4"></video></div><div class="copy"><{h}><a href="{root}projects/{p['slug']}/">{e(p['title'])}</a></{h}><p>{e(p['summary'])}</p><p class="when">{e(p['venue'])}</p></div></article>"""
+    return f"""<article class="card{' feature' if slot == 0 else ''}"{'' if slot is None else f' data-slot="{slot}"'}><div class="frame"><video data-cover muted loop playsinline preload="none" poster="{m}.jpg" width="1280" height="720" aria-hidden="true" tabindex="-1"><source src="{m}.mp4" type="video/mp4"></video></div><div class="copy"><{h}><a href="{root}projects/{p['slug']}/">{e(p['title'])}</a></{h}><p>{e(p['summary'])}</p><p class="when">{e(when(p))}</p></div></article>"""
 
 
 def rows(items):
@@ -241,7 +251,7 @@ def home():
 def listing():
     out = f'<div class="page-title"><h1>Projects</h1><p>Robot skins, learned controllers and autonomous drones.</p></div>'
     for g in [SKIN, LEARN, AUTO]:
-        out += f'<section><div class="section-head"><h2>{g}</h2></div><div class="grid">' + "\n".join(card(p, "../") for p in PROJECTS if p["group"] == g) + "</div></section>"
+        out += f'<section><div class="section-head"><h2>{g}</h2></div><div class="grid">' + "\n".join(card(p, "../") for p in sorted(PROJECTS, key=newest) if p["group"] == g) + "</div></section>"
     return page("Projects | Carson Kohlbrenner", "Robotics projects by Carson Kohlbrenner.", "../", "Projects", out)
 
 
@@ -277,4 +287,6 @@ if __name__ == "__main__":
     write("projects/index.html", listing())
     for i, p in enumerate(PROJECTS):
         write(f"projects/{p['slug']}/index.html", project(i))
+    for old, new in MOVED.items():
+        write(f"projects/{old}/index.html", f'<!DOCTYPE html>\n<html lang="en"><head><meta charset="UTF-8"><title>{e(by[new]["title"])}</title><meta http-equiv="refresh" content="0; url=../{new}/"><link rel="canonical" href="../{new}/"></head><body><p>This project is now part of <a href="../{new}/">{e(by[new]["title"])}</a>.</p></body></html>\n')
     print(f"Built {len(PROJECTS)} project pages")
