@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Conference Tracker | Carson Kohlbrenner</title>
+<meta name="description" content="Track upcoming AI and robotics conferences and deadlines.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha512-dfX5uYVXzyU8+KHqj8bjo7UkOdg18PaOtpa48djpNbZHwExddghZ+ZmzWT06R5v6NSk3ZUfsH6FNEDepLx9hPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+.tracker-controls{display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;align-items:flex-end}
+.control-group{display:flex;flex-direction:column;gap:.25rem}
+.control-group label{font-size:.85rem;color:var(--muted);font-weight:500}
+.control-group input,.control-group select{font:inherit;font-size:.95rem;padding:.5rem .75rem;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.control-group input:focus,.control-group select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,118,108,.15)}
+.search-box{flex:1;min-width:200px}
+.search-box input{width:100%}
+.view-toggle{display:flex;gap:0}
+.view-toggle button{font:inherit;font-size:.9rem;padding:.5rem 1rem;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.view-toggle button:first-child{border-radius:4px 0 0 4px}
+.view-toggle button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.view-toggle button.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.view-toggle button:hover:not(.active){background:var(--tint)}
+.filter-row{display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
+.filter-row .control-group{min-width:140px}
+.checkbox-group{flex-direction:row;align-items:center;gap:.5rem}
+.checkbox-group input{width:auto;margin:0}
+.checkbox-group label{font-size:.95rem;color:var(--body)}
+.conf-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.conf-table th,.conf-table td{padding:.75rem .5rem;text-align:left;border-bottom:1px solid var(--line)}
+.conf-table th{font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
+.conf-table th:hover{color:var(--teal)}
+.conf-table th.sorted::after{content:" ▲";font-size:.7em}
+.conf-table th.sorted.desc::after{content:" ▼"}
+.conf-table td{color:var(--body)}
+.conf-table tr:hover td{background:var(--tint)}
+.conf-table a{color:var(--teal)}
+.deadline-soon{color:#c75000;font-weight:600}
+.deadline-passed{color:var(--muted);text-decoration:line-through}
+.countdown{font-size:.8rem;color:var(--muted);display:block}
+.conf-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem}
+.conf-card{border:1px solid var(--line);border-radius:4px;padding:1.25rem;background:var(--bg)}
+.conf-card:hover{border-color:var(--teal)}
+.conf-card h3{font-size:1.1rem;font-weight:650;color:var(--ink);margin:0 0 .25rem}
+.conf-card h3 a{color:inherit;text-decoration:none}
+.conf-card h3 a:hover{color:var(--teal);text-decoration:underline}
+.conf-card .full-name{font-size:.9rem;color:var(--muted);margin-bottom:.75rem}
+.conf-card .meta{display:flex;flex-wrap:wrap;gap:.5rem 1rem;font-size:.9rem;margin-bottom:.75rem}
+.conf-card .meta span{display:flex;align-items:center;gap:.25rem}
+.conf-card .field-tag{font-size:.75rem;background:var(--tint);color:var(--teal);padding:.2rem .5rem;border-radius:3px;font-weight:600}
+.conf-card .deadline-box{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--line)}
+.conf-card .keywords{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+.paper-fit-panel{background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1.5rem;margin-bottom:2rem}
+.paper-fit-panel h2{font-size:1.15rem;font-weight:650;margin:0 0 .25rem}
+.paper-fit-panel .privacy-note{font-size:.85rem;color:var(--muted);margin-bottom:1rem;font-style:italic}
+.paper-fit-form{display:grid;gap:1rem}
+.paper-fit-form textarea{font:inherit;font-size:.95rem;padding:.75rem;border:1px solid var(--line);border-radius:4px;resize:vertical;min-height:80px}
+.paper-fit-form textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,118,108,.15)}
+.paper-fit-row{display:flex;flex-wrap:wrap;gap:1rem}
+.paper-fit-row .control-group{flex:1;min-width:150px}
+.paper-fit-btn{font:inherit;font-size:1rem;font-weight:600;padding:.75rem 1.5rem;background:var(--ink);color:#fff;border:0;border-radius:4px;cursor:pointer}
+.paper-fit-btn:hover{background:var(--teal)}
+.paper-fit-btn:focus{outline:3px solid var(--teal);outline-offset:3px}
+.results-panel{margin-top:1.5rem}
+.results-panel h3{font-size:1rem;font-weight:600;margin:0 0 1rem}
+.fit-result{border:1px solid var(--line);border-radius:4px;padding:1rem;margin-bottom:1rem;background:var(--bg)}
+.fit-result.top-match{border-color:var(--teal);border-width:2px}
+.fit-result h4{font-size:1rem;font-weight:650;margin:0 0 .25rem;color:var(--ink)}
+.fit-result h4 a{color:inherit;text-decoration:none}
+.fit-result h4 a:hover{color:var(--teal)}
+.fit-result .score{font-size:.9rem;color:var(--teal);font-weight:600;margin-bottom:.5rem}
+.fit-result .why{font-size:.9rem;color:var(--muted);line-height:1.5}
+.fit-result .why strong{color:var(--body)}
+.status-msg{text-align:center;padding:3rem 2rem;color:var(--muted)}
+.status-msg.error{color:#c75000}
+.loading-spinner{display:inline-block;width:1.5rem;height:1.5rem;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sample-banner{background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:.75rem 1rem;border-radius:4px;margin-bottom:1.5rem;font-size:.9rem}
+.table-wrapper{overflow-x:auto}
+@media(max-width:48rem){.tracker-controls{flex-direction:column;align-items:stretch}.search-box{min-width:100%}.filter-row{flex-direction:column}.conf-table{font-size:.85rem}.conf-table th,.conf-table td{padding:.5rem .25rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/">Projects</a><a href="../../tools/">Tools</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="page-title"><h1>AI Conference Tracker</h1><p>Track upcoming AI and robotics conferences and deadlines.</p></div>
+
+<section class="paper-fit-panel" aria-labelledby="paper-fit-heading">
+<h2 id="paper-fit-heading">Find the best fit for my paper</h2>
+<p class="privacy-note">Your paper details stay in your browser.</p>
+<form class="paper-fit-form" id="paper-fit-form">
+<div class="control-group">
+<label for="paper-title">Paper title</label>
+<input type="text" id="paper-title" placeholder="Enter your paper title">
+</div>
+<div class="control-group">
+<label for="paper-abstract">Abstract / keywords</label>
+<textarea id="paper-abstract" placeholder="Paste your abstract or enter keywords describing your work"></textarea>
+</div>
+<div class="paper-fit-row">
+<div class="control-group">
+<label for="paper-field">Field</label>
+<select id="paper-field"><option value="">Any field</option></select>
+</div>
+<div class="control-group">
+<label for="paper-ready-date">Earliest submission date</label>
+<input type="date" id="paper-ready-date">
+</div>
+<div class="control-group">
+<label for="paper-location">Location preference</label>
+<select id="paper-location"><option value="">No preference</option></select>
+</div>
+</div>
+<button type="submit" class="paper-fit-btn">Find matching conferences</button>
+</form>
+<div class="results-panel" id="results-panel" hidden></div>
+</section>
+
+<section aria-labelledby="conf-list-heading">
+<div class="section-head"><h2 id="conf-list-heading">All Conferences</h2></div>
+<div id="sample-banner" class="sample-banner" hidden>Showing sample data for testing. Set the CSV URL in config.js to load real conferences.</div>
+<div class="tracker-controls">
+<div class="control-group search-box">
+<label for="search-input">Search</label>
+<input type="text" id="search-input" placeholder="Search conferences...">
+</div>
+<div class="control-group">
+<label id="view-label">View</label>
+<div class="view-toggle" role="group" aria-labelledby="view-label">
+<button type="button" data-view="table" class="active" aria-pressed="true">Table</button>
+<button type="button" data-view="cards" aria-pressed="false">Cards</button>
+</div>
+</div>
+</div>
+<div class="filter-row">
+<div class="control-group">
+<label for="filter-field">Field</label>
+<select id="filter-field"><option value="">All fields</option></select>
+</div>
+<div class="control-group">
+<label for="filter-country">Country</label>
+<select id="filter-country"><option value="">All countries</option></select>
+</div>
+<div class="control-group">
+<label for="filter-format">Format</label>
+<select id="filter-format"><option value="">All formats</option></select>
+</div>
+<div class="control-group">
+<label for="filter-deadline">Deadline</label>
+<select id="filter-deadline">
+<option value="">Any</option>
+<option value="upcoming">Upcoming only</option>
+<option value="1">Within 1 month</option>
+<option value="3">Within 3 months</option>
+<option value="6">Within 6 months</option>
+</select>
+</div>
+<div class="control-group checkbox-group">
+<input type="checkbox" id="filter-hide-tba">
+<label for="filter-hide-tba">Hide TBA</label>
+</div>
+</div>
+<div id="conf-container">
+<div class="status-msg"><div class="loading-spinner"></div><p>Loading conferences...</p></div>
+</div>
+</section>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="config.js"></script>
+<script>
+(function() {
+'use strict';
+const COL = {
+  acronym: 'Acronym',
+  fullName: 'Full name',
+  field: 'Field',
+  description: 'Description / specialty',
+  dates: '2027 dates',
+  city: 'Venue city',
+  country: 'Venue country',
+  venue: 'Venue',
+  deadline: 'Paper submission deadline',
+  notification: 'Notification date',
+  acceptance: 'Typical acceptance rate',
+  format: 'Format',
+  website: 'Website',
+  notes: 'Notes',
+  keywords: 'Keywords / topics',
+  source: 'Source / last verified'
+};
+
+let conferences = [];
+let currentView = 'table';
+let sortCol = 'deadline';
+let sortAsc = true;
+let usingSample = false;
+
+const container = document.getElementById('conf-container');
+const sampleBanner = document.getElementById('sample-banner');
+const searchInput = document.getElementById('search-input');
+const filterField = document.getElementById('filter-field');
+const filterCountry = document.getElementById('filter-country');
+const filterFormat = document.getElementById('filter-format');
+const filterDeadline = document.getElementById('filter-deadline');
+const filterHideTba = document.getElementById('filter-hide-tba');
+const paperField = document.getElementById('paper-field');
+const paperLocation = document.getElementById('paper-location');
+const paperForm = document.getElementById('paper-fit-form');
+const resultsPanel = document.getElementById('results-panel');
+
+function esc(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = String(str);
+  return div.innerHTML;
+}
+
+function parseDate(str) {
+  if (!str || str.toLowerCase() === 'tba') return null;
+  const d = new Date(str);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function daysUntil(dateStr) {
+  const d = parseDate(dateStr);
+  if (!d) return null;
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  return Math.ceil((d - now) / (1000 * 60 * 60 * 24));
+}
+
+function formatCountdown(days) {
+  if (days === null) return '';
+  if (days < 0) return 'Passed';
+  if (days === 0) return 'Today!';
+  if (days === 1) return '1 day left';
+  if (days <= 30) return days + ' days left';
+  const months = Math.floor(days / 30);
+  return months === 1 ? '~1 month left' : '~' + months + ' months left';
+}
+
+function getVal(row, key) {
+  return row[COL[key]] || row[key] || '';
+}
+
+function isTba(val) {
+  return !val || val.toLowerCase() === 'tba';
+}
+
+function populateFilters() {
+  const fields = new Set(), countries = new Set(), formats = new Set();
+  conferences.forEach(c => {
+    if (getVal(c, 'field')) fields.add(getVal(c, 'field'));
+    if (getVal(c, 'country')) countries.add(getVal(c, 'country'));
+    if (getVal(c, 'format')) formats.add(getVal(c, 'format'));
+  });
+  [filterField, paperField].forEach(sel => {
+    const val = sel.value;
+    sel.innerHTML = '<option value="">' + (sel === paperField ? 'Any field' : 'All fields') + '</option>';
+    [...fields].sort().forEach(f => {
+      const opt = document.createElement('option');
+      opt.value = f;
+      opt.textContent = f;
+      sel.appendChild(opt);
+    });
+    sel.value = val;
+  });
+  filterCountry.innerHTML = '<option value="">All countries</option>';
+  [...countries].sort().forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    filterCountry.appendChild(opt);
+  });
+  paperLocation.innerHTML = '<option value="">No preference</option>';
+  [...countries].sort().forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    paperLocation.appendChild(opt);
+  });
+  filterFormat.innerHTML = '<option value="">All formats</option>';
+  [...formats].sort().forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f;
+    opt.textContent = f;
+    filterFormat.appendChild(opt);
+  });
+}
+
+function filterConferences() {
+  const search = searchInput.value.toLowerCase();
+  const field = filterField.value;
+  const country = filterCountry.value;
+  const format = filterFormat.value;
+  const deadlineFilter = filterDeadline.value;
+  const hideTba = filterHideTba.checked;
+  const now = new Date();
+  
+  return conferences.filter(c => {
+    if (search) {
+      const text = [getVal(c,'acronym'), getVal(c,'fullName'), getVal(c,'field'), getVal(c,'description'), getVal(c,'keywords'), getVal(c,'city'), getVal(c,'country')].join(' ').toLowerCase();
+      if (!text.includes(search)) return false;
+    }
+    if (field && getVal(c,'field') !== field) return false;
+    if (country && getVal(c,'country') !== country) return false;
+    if (format && getVal(c,'format') !== format) return false;
+    if (hideTba && isTba(getVal(c,'deadline'))) return false;
+    if (deadlineFilter) {
+      const days = daysUntil(getVal(c,'deadline'));
+      if (deadlineFilter === 'upcoming' && (days === null || days < 0)) return false;
+      if (deadlineFilter !== 'upcoming') {
+        const months = parseInt(deadlineFilter);
+        if (days === null || days < 0 || days > months * 30) return false;
+      }
+    }
+    return true;
+  });
+}
+
+function sortConferences(list) {
+  return [...list].sort((a, b) => {
+    let va, vb;
+    if (sortCol === 'deadline' || sortCol === 'dates') {
+      va = parseDate(getVal(a, sortCol));
+      vb = parseDate(getVal(b, sortCol));
+      if (!va && !vb) return 0;
+      if (!va) return 1;
+      if (!vb) return -1;
+      return sortAsc ? va - vb : vb - va;
+    }
+    if (sortCol === 'acceptance') {
+      va = parseFloat(getVal(a, sortCol)) || 100;
+      vb = parseFloat(getVal(b, sortCol)) || 100;
+      return sortAsc ? va - vb : vb - va;
+    }
+    va = (getVal(a, sortCol) || '').toLowerCase();
+    vb = (getVal(b, sortCol) || '').toLowerCase();
+    return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+}
+
+function renderTable(list) {
+  if (list.length === 0) {
+    container.innerHTML = '<div class="status-msg"><p>No conferences match your filters.</p></div>';
+    return;
+  }
+  const cols = [
+    {key: 'acronym', label: 'Conference'},
+    {key: 'field', label: 'Field'},
+    {key: 'deadline', label: 'Deadline'},
+    {key: 'dates', label: 'Dates'},
+    {key: 'country', label: 'Location'},
+    {key: 'acceptance', label: 'Accept %'},
+    {key: 'format', label: 'Format'}
+  ];
+  let html = '<div class="table-wrapper"><table class="conf-table"><thead><tr>';
+  cols.forEach(col => {
+    const cls = sortCol === col.key ? (sortAsc ? 'sorted' : 'sorted desc') : '';
+    html += '<th data-sort="' + col.key + '" class="' + cls + '">' + col.label + '</th>';
+  });
+  html += '</tr></thead><tbody>';
+  list.forEach(c => {
+    const days = daysUntil(getVal(c,'deadline'));
+    const deadlineClass = days !== null && days < 0 ? 'deadline-passed' : (days !== null && days <= 14 ? 'deadline-soon' : '');
+    const website = getVal(c,'website');
+    const name = getVal(c,'acronym') || getVal(c,'fullName');
+    html += '<tr>';
+    html += '<td>' + (website ? '<a href="' + esc(website) + '" target="_blank" rel="noopener noreferrer">' + esc(name) + '</a>' : esc(name));
+    if (getVal(c,'fullName') && getVal(c,'acronym')) html += '<br><small style="color:var(--muted)">' + esc(getVal(c,'fullName')) + '</small>';
+    html += '</td>';
+    html += '<td>' + esc(getVal(c,'field')) + '</td>';
+    html += '<td class="' + deadlineClass + '">' + esc(getVal(c,'deadline'));
+    if (days !== null && days >= 0) html += '<span class="countdown">' + formatCountdown(days) + '</span>';
+    html += '</td>';
+    html += '<td>' + esc(getVal(c,'dates')) + '</td>';
+    html += '<td>' + esc([getVal(c,'city'), getVal(c,'country')].filter(Boolean).join(', ')) + '</td>';
+    html += '<td>' + esc(getVal(c,'acceptance')) + '</td>';
+    html += '<td>' + esc(getVal(c,'format')) + '</td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  container.innerHTML = html;
+  container.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (sortCol === col) sortAsc = !sortAsc;
+      else { sortCol = col; sortAsc = true; }
+      render();
+    });
+  });
+}
+
+function renderCards(list) {
+  if (list.length === 0) {
+    container.innerHTML = '<div class="status-msg"><p>No conferences match your filters.</p></div>';
+    return;
+  }
+  let html = '<div class="conf-cards">';
+  list.forEach(c => {
+    const days = daysUntil(getVal(c,'deadline'));
+    const deadlineClass = days !== null && days < 0 ? 'deadline-passed' : (days !== null && days <= 14 ? 'deadline-soon' : '');
+    const website = getVal(c,'website');
+    const name = getVal(c,'acronym') || getVal(c,'fullName');
+    html += '<article class="conf-card">';
+    html += '<h3>' + (website ? '<a href="' + esc(website) + '" target="_blank" rel="noopener noreferrer">' + esc(name) + '</a>' : esc(name)) + '</h3>';
+    if (getVal(c,'fullName') && getVal(c,'acronym')) html += '<div class="full-name">' + esc(getVal(c,'fullName')) + '</div>';
+    html += '<div class="meta">';
+    if (getVal(c,'field')) html += '<span class="field-tag">' + esc(getVal(c,'field')) + '</span>';
+    if (getVal(c,'dates')) html += '<span>📅 ' + esc(getVal(c,'dates')) + '</span>';
+    const loc = [getVal(c,'city'), getVal(c,'country')].filter(Boolean).join(', ');
+    if (loc) html += '<span>📍 ' + esc(loc) + '</span>';
+    if (getVal(c,'format')) html += '<span>' + esc(getVal(c,'format')) + '</span>';
+    if (getVal(c,'acceptance')) html += '<span>' + esc(getVal(c,'acceptance')) + ' accept</span>';
+    html += '</div>';
+    if (getVal(c,'description')) html += '<p style="font-size:.9rem;margin:0">' + esc(getVal(c,'description')) + '</p>';
+    if (getVal(c,'keywords')) html += '<div class="keywords">Topics: ' + esc(getVal(c,'keywords')) + '</div>';
+    html += '<div class="deadline-box"><strong class="' + deadlineClass + '">Deadline: ' + esc(getVal(c,'deadline') || 'TBA') + '</strong>';
+    if (days !== null && days >= 0) html += ' <span class="countdown">(' + formatCountdown(days) + ')</span>';
+    html += '</div></article>';
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function render() {
+  const filtered = filterConferences();
+  const sorted = sortConferences(filtered);
+  if (currentView === 'table') renderTable(sorted);
+  else renderCards(sorted);
+}
+
+function tokenize(text) {
+  if (!text) return [];
+  return text.toLowerCase().replace(/[^\w\s]/g, ' ').split(/\s+/).filter(t => t.length > 2);
+}
+
+function computeScore(conf, titleTokens, abstractTokens, field, readyDate, locationPref) {
+  let score = 0;
+  const reasons = [];
+  const confKeywords = tokenize(getVal(conf,'keywords'));
+  const confDesc = tokenize(getVal(conf,'description'));
+  const confField = getVal(conf,'field').toLowerCase();
+  const allConfTokens = [...new Set([...confKeywords, ...confDesc, confField])];
+  const userTokens = [...new Set([...titleTokens, ...abstractTokens])];
+  const matches = userTokens.filter(t => allConfTokens.some(ct => ct.includes(t) || t.includes(ct)));
+  if (matches.length > 0) {
+    score += Math.min(matches.length * 10, 50);
+    reasons.push('<strong>Matched topics:</strong> ' + matches.slice(0,5).join(', ') + (matches.length > 5 ? '...' : ''));
+  }
+  if (field && confField.includes(field.toLowerCase())) {
+    score += 20;
+    reasons.push('<strong>Field match:</strong> ' + esc(getVal(conf,'field')));
+  }
+  const days = daysUntil(getVal(conf,'deadline'));
+  if (days !== null) {
+    if (days < 0) {
+      score -= 100;
+      reasons.push('<strong>Deadline passed</strong>');
+    } else {
+      if (readyDate) {
+        const ready = new Date(readyDate);
+        const deadline = parseDate(getVal(conf,'deadline'));
+        if (deadline && deadline >= ready) {
+          score += 15;
+          reasons.push('<strong>Deadline feasible:</strong> ' + days + ' days away');
+        } else if (deadline && deadline < ready) {
+          score -= 50;
+          reasons.push('<strong>Deadline before ready date</strong>');
+        }
+      } else {
+        score += 15;
+        reasons.push('<strong>Deadline:</strong> ' + days + ' days away');
+      }
+    }
+  }
+  if (locationPref && getVal(conf,'country') === locationPref) {
+    score += 10;
+    reasons.push('<strong>Location match:</strong> ' + esc(locationPref));
+  }
+  return { score, reasons };
+}
+
+function findPaperFit(e) {
+  e.preventDefault();
+  const title = document.getElementById('paper-title').value.trim();
+  const abstract = document.getElementById('paper-abstract').value.trim();
+  const field = paperField.value;
+  const readyDate = document.getElementById('paper-ready-date').value;
+  const locationPref = paperLocation.value;
+  if (!title && !abstract) {
+    resultsPanel.innerHTML = '<p style="color:var(--muted)">Please enter a title or abstract/keywords.</p>';
+    resultsPanel.hidden = false;
+    return;
+  }
+  const titleTokens = tokenize(title);
+  const abstractTokens = tokenize(abstract);
+  const scored = conferences.map(c => {
+    const { score, reasons } = computeScore(c, titleTokens, abstractTokens, field, readyDate, locationPref);
+    return { conf: c, score, reasons };
+  }).filter(r => r.score > 0).sort((a,b) => b.score - a.score).slice(0, 10);
+  if (scored.length === 0) {
+    resultsPanel.innerHTML = '<p style="color:var(--muted)">No matching conferences found. Try broader keywords.</p>';
+    resultsPanel.hidden = false;
+    return;
+  }
+  let html = '<h3>Top matches</h3>';
+  scored.forEach((r, i) => {
+    const c = r.conf;
+    const website = getVal(c,'website');
+    const name = getVal(c,'acronym') || getVal(c,'fullName');
+    const days = daysUntil(getVal(c,'deadline'));
+    html += '<div class="fit-result' + (i === 0 ? ' top-match' : '') + '">';
+    html += '<h4>' + (website ? '<a href="' + esc(website) + '" target="_blank" rel="noopener noreferrer">' + esc(name) + '</a>' : esc(name)) + '</h4>';
+    if (getVal(c,'fullName') && getVal(c,'acronym')) html += '<div style="font-size:.9rem;color:var(--muted)">' + esc(getVal(c,'fullName')) + '</div>';
+    html += '<div class="score">Score: ' + r.score + '</div>';
+    html += '<div class="why">' + r.reasons.join(' · ') + '</div>';
+    if (days !== null && days >= 0) html += '<div style="margin-top:.5rem;font-size:.9rem"><strong>Deadline:</strong> ' + esc(getVal(c,'deadline')) + ' (' + formatCountdown(days) + ')</div>';
+    html += '</div>';
+  });
+  resultsPanel.innerHTML = html;
+  resultsPanel.hidden = false;
+}
+
+function loadCSV(url, isSample) {
+  Papa.parse(url, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    complete: function(results) {
+      if (results.errors.length > 0 && results.data.length === 0) {
+        container.innerHTML = '<div class="status-msg error"><p>Error loading conference data.</p></div>';
+        return;
+      }
+      conferences = results.data;
+      usingSample = isSample;
+      if (isSample) sampleBanner.hidden = false;
+      populateFilters();
+      render();
+    },
+    error: function() {
+      container.innerHTML = '<div class="status-msg error"><p>Error loading conference data.</p></div>';
+    }
+  });
+}
+
+function init() {
+  const csvUrl = (typeof CONFERENCE_TRACKER_CONFIG !== 'undefined' && CONFERENCE_TRACKER_CONFIG.csvUrl) ? CONFERENCE_TRACKER_CONFIG.csvUrl.trim() : '';
+  if (csvUrl) {
+    loadCSV(csvUrl, false);
+  } else {
+    loadCSV('sample.csv', true);
+  }
+}
+
+searchInput.addEventListener('input', render);
+filterField.addEventListener('change', render);
+filterCountry.addEventListener('change', render);
+filterFormat.addEventListener('change', render);
+filterDeadline.addEventListener('change', render);
+filterHideTba.addEventListener('change', render);
+paperForm.addEventListener('submit', findPaperFit);
+
+document.querySelectorAll('.view-toggle button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.view-toggle button').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed','false'); });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed','true');
+    currentView = btn.dataset.view;
+    render();
+  });
+});
+
+init();
+})();
+</script>
+</body>
+</html>
