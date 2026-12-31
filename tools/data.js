@@ -15,5 +15,13 @@ const TOOLS = [
     description: "Track upcoming AI and robotics conferences and deadlines.",
     icon: "📅",
     tag: "AI"
+    /*
+      PRIVACY REQUIREMENTS (when built):
+      - Paper-fit panel runs entirely in browser
+      - No fetch/POST, analytics, or third-party calls with paper text
+      - No localStorage/cookies unless explicit opt-in toggle (default off)
+      - Only network request: GET of published CSV (+ pinned static assets)
+      - Display note: "Your paper details stay in your browser."
+    */
   }
 ];
