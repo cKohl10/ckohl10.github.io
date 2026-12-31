@@ -49,6 +49,14 @@
     return !first || !org || named ? first : org + ': ' + first;
   }
 
+  // A Drive share link opens a viewer page, so point at the image itself. The file must be
+  // shared as "Anyone with the link". Any other web address is used as it is.
+  function imageUrl(value) {
+    if (!isWeb(value)) return '';
+    var id = /^https?:\/\/(?:drive|docs)\.google\.com\//i.test(value) && value.match(/(?:\/d\/|[?&]id=)([\w-]{20,})/);
+    return id ? 'https://drive.google.com/thumbnail?id=' + id[1] + '&sz=w800' : value;
+  }
+
   function read(row) {
     function col(start) {
       var key = Object.keys(row).find(function (k) { return k.trim().toLowerCase().indexOf(start) === 0; });
@@ -58,23 +66,26 @@
     if (!isWeb(url)) return null;
     var host = new URL(url).hostname.replace(/^www\./, '');
     var youtube = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/))([\w-]{11})/);
-    var photo = col('photo');
     return {
       url: url,
       day: new Date(/^\d{4}-\d\d-\d\d$/.test(date) ? date + 'T00:00:00' : date),
       platform: !platform || platform.toLowerCase() === 'web' ? host : platform,
       poster: col('author'),
       headline: col('headline') || summary(col('organization'), col('what the post says')) || url,
-      photo: isWeb(photo) ? photo : PHOTOS[url] ? 'photos/' + PHOTOS[url] : youtube ? 'https://i.ytimg.com/vi/' + youtube[1] + '/hqdefault.jpg' : ''
+// Tried in order until one loads: the sheet's thumbnail, the saved copy, YouTube's own.
+      photos: [imageUrl(col('thumbnail') || col('photo')), PHOTOS[url] && 'photos/' + PHOTOS[url], youtube && 'https://i.ytimg.com/vi/' + youtube[1] + '/hqdefault.jpg'].filter(Boolean)
     };
   }
 
   function show(post) {
     var card = add(list, 'li', { className: 'card' });
     var frame = add(card, 'div', { className: 'frame' });
-    function noPhoto() { frame.textContent = ''; add(frame, 'span', { className: 'no-photo', textContent: post.platform }); }
-    if (post.photo) add(frame, 'img', { loading: 'lazy', width: 800, height: 450, alt: '', referrerPolicy: 'no-referrer', onerror: noPhoto, src: post.photo });
-    else noPhoto();
+    (function next() {
+      frame.textContent = '';
+      var src = post.photos.shift();
+      if (src) add(frame, 'img', { loading: 'lazy', width: 800, height: 450, alt: '', referrerPolicy: 'no-referrer', onerror: next, src: src });
+      else add(frame, 'span', { className: 'no-photo', textContent: post.platform });
+    })();
     var copy = add(card, 'div', { className: 'copy' });
     add(add(copy, 'h2', {}), 'a', { href: post.url, target: '_blank', rel: 'noopener noreferrer', textContent: post.headline });
     add(copy, 'p', { textContent: post.poster });

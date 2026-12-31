@@ -1,8 +1,8 @@
 /*
   SAVED PHOTOS, BY POST LINK
   --------------------------
-  Optional. The posts themselves come from the sheet (see config.js). To give a post a photo
-  without touching this file, add a "Photo link" column to the sheet and paste an image address.
+  Only used for a post whose Thumbnail cell in the sheet is empty or does not load.
+  New posts do not need an entry here: fill in the Thumbnail column instead (see config.js).
 */
 const PHOTOS = {
   "https://bostondynamics.com/blog/robot-hands-for-modern-ai-and-real-work": "36dea3ade2.jpg",

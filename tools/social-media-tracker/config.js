@@ -8,7 +8,10 @@
   While csvUrl is empty the page shows saved-posts.csv, a copy of the tab from 2026-12-31.
 
   Columns are found by how their heading starts: Date posted, Platform, Author, Organization,
-  Post link and What the post says. Two optional ones: Headline (replaces the summary) and Photo (an image address).
+  Post link and What the post says. Two optional ones: Headline (replaces the summary) and
+  Thumbnail. Thumbnail must be a link written as text: a Google Drive file link (with the file or its
+  folder shared as "Anyone with the link") or an image address. Pictures placed inside a cell and
+  =IMAGE() formulas do not come through in a published CSV.
 */
 const SOCIAL_TRACKER_CONFIG = {
   csvUrl: ""
