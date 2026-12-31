@@ -11,14 +11,14 @@
 const TOOLS = [
   {
     name: "AI Conference Tracker",
-    url: "ai-conference-tracker/",
+    url: "ai-conference-tracker/index.html",
     description: "Track upcoming AI and robotics conferences and deadlines.",
     icon: "📅",
     tag: "AI"
   },
   {
     name: "Social Media Tracker",
-    url: "social-media-tracker/",
+    url: "social-media-tracker/index.html",
     description: "Posts and articles about artificial skin for robots, with links to the originals.",
     icon: "📰",
     tag: "Research"

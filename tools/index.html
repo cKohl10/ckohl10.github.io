@@ -53,7 +53,7 @@
     const esc = s => s ? String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '';
     let nameHtml;
     if (tool.url) {
-      nameHtml = '<a href="' + esc(tool.url) + '" rel="noopener noreferrer" target="_blank">' + esc(tool.name) + '</a>';
+      nameHtml = '<a href="' + esc(tool.url) + '">' + esc(tool.name) + '</a>';
     } else {
       nameHtml = esc(tool.name);
     }
