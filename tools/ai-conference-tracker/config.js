@@ -7,5 +7,5 @@
   3. Copy the URL and paste it below
 */
 const CONFERENCE_TRACKER_CONFIG = {
-  csvUrl: ""  // Set your published Google Sheet CSV URL here
+  csvUrl: "https://docs.google.com/spreadsheets/d/1rn8OpCJHfyHWp5oYh1RJ6F816YKmtH-FmDxwsv2mrN4/export?format=csv&gid=361362210"
 };
