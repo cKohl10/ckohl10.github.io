@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media Tracker | Carson Kohlbrenner</title>
+<meta name="description" content="Posts and articles about artificial skin for robots, collected by Carson Kohlbrenner.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+<style>
+.posts{list-style:none;margin:0;padding:0}
+.frame img{width:100%;height:100%;object-fit:cover}
+.card h2{font-size:1.15rem;font-weight:650;line-height:1.25;margin:.9rem 0 .35rem}
+.card h2 a{color:inherit;text-decoration:none}
+.card h2 a::after{content:"";position:absolute;inset:0}
+.card:hover h2 a{color:var(--teal);text-decoration:underline;text-decoration-thickness:1px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/">Projects</a><a href="../../tools/" aria-current="page">Tools</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="page-title"><h1>Social Media Tracker</h1><p>Posts and articles about artificial skin for robots, newest first.</p></div>
+<section><ul class="grid posts" id="posts" role="list"></ul><noscript><p>This list needs JavaScript.</p></noscript></section>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="posts.js"></script>
+<script>
+(function () {
+  function add(parent, tag, props) {
+    return parent.appendChild(Object.assign(document.createElement(tag), props));
+  }
+  var list = document.getElementById('posts');
+  POSTS.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).forEach(function (post) {
+    var card = add(list, 'li', { className: 'card' });
+    var frame = add(card, 'div', { className: 'frame' });
+    if (post.photo) add(frame, 'img', { loading: 'lazy', width: 800, height: 450, alt: '', src: 'photos/' + post.photo });
+    var copy = add(card, 'div', { className: 'copy' });
+    add(add(copy, 'h2', {}), 'a', { href: post.url, target: '_blank', rel: 'noopener noreferrer', textContent: post.headline });
+    add(copy, 'p', { textContent: post.poster });
+    var day = new Date(post.date + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    add(copy, 'p', { className: 'when', textContent: post.platform + ', ' + day });
+  });
+})();
+</script>
+</body>
+</html>
