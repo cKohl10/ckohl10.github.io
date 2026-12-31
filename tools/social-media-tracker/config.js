@@ -1,18 +1,17 @@
 /*
   SOCIAL MEDIA TRACKER CONFIGURATION
   ----------------------------------
-  The page reads this address every time it opens, so new rows in the sheet show up without a push.
-  1. In the "Artificial Skin on Robots Tracker" sheet: File > Share > Publish to web
-  2. Choose the "Posts" tab (not "Entire Document") and "Comma-separated values (.csv)"
-  3. Publish, copy the address and paste it below
-  While csvUrl is empty the page shows saved-posts.csv, a copy of the tab from 2026-12-31.
+  The page reads the "Posts" tab of the "Artificial Skin on Robots Tracker" sheet every time it
+  opens. No posts or images are stored in this repository.
+
+  csvUrl comes from File > Share > Publish to web in the sheet, with only the "Posts" tab chosen
+  and the format set to CSV. The "Post Thumbnails" folder in Drive must stay shared as
+  "Anyone with the link: Viewer".
 
   Columns are found by how their heading starts: Date posted, Platform, Author, Organization,
-  Post link and What the post says. Two optional ones: Headline (replaces the summary) and
-  Thumbnail. Thumbnail must be a link written as text: a Google Drive file link (with the file or its
-  folder shared as "Anyone with the link") or an image address. Pictures placed inside a cell and
-  =IMAGE() formulas do not come through in a published CSV.
+  Post link, What the post says and Thumbnail. An optional Headline column replaces the summary.
+  Thumbnail is a Google Drive file link written as text. A post without one gets a plain tile.
 */
 const SOCIAL_TRACKER_CONFIG = {
-  csvUrl: ""
+  csvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQGcdDK71qI4SUkIPA18G3ymUQgSqMq3jnn9qJ_wf0TaR_wXjGCn5ld1yQCyDAmOcur_7lIT0iOTlk1/pub?gid=1804693744&single=true&output=csv"
 };

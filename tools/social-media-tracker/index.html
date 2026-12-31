@@ -31,7 +31,6 @@
 <footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha512-dfX5uYVXzyU8+KHqj8bjo7UkOdg18PaOtpa48djpNbZHwExddghZ+ZmzWT06R5v6NSk3ZUfsH6FNEDepLx9hPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="config.js"></script>
-<script src="photos.js"></script>
 <script>
 (function () {
   var list = document.getElementById('posts');
@@ -65,27 +64,22 @@
     var url = col('post link'), date = col('date posted'), platform = col('platform');
     if (!isWeb(url)) return null;
     var host = new URL(url).hostname.replace(/^www\./, '');
-    var youtube = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/))([\w-]{11})/);
     return {
       url: url,
       day: new Date(/^\d{4}-\d\d-\d\d$/.test(date) ? date + 'T00:00:00' : date),
       platform: !platform || platform.toLowerCase() === 'web' ? host : platform,
       poster: col('author'),
       headline: col('headline') || summary(col('organization'), col('what the post says')) || url,
-// Tried in order until one loads: the sheet's thumbnail, the saved copy, YouTube's own.
-      photos: [imageUrl(col('thumbnail') || col('photo')), PHOTOS[url] && 'photos/' + PHOTOS[url], youtube && 'https://i.ytimg.com/vi/' + youtube[1] + '/hqdefault.jpg'].filter(Boolean)
+      thumbnail: imageUrl(col('thumbnail'))
     };
   }
 
   function show(post) {
     var card = add(list, 'li', { className: 'card' });
     var frame = add(card, 'div', { className: 'frame' });
-    (function next() {
-      frame.textContent = '';
-      var src = post.photos.shift();
-      if (src) add(frame, 'img', { loading: 'lazy', width: 800, height: 450, alt: '', referrerPolicy: 'no-referrer', onerror: next, src: src });
-      else add(frame, 'span', { className: 'no-photo', textContent: post.platform });
-    })();
+    function noImage() { frame.textContent = ''; add(frame, 'span', { className: 'no-photo', textContent: post.platform }); }
+    if (post.thumbnail) add(frame, 'img', { loading: 'lazy', width: 800, height: 450, alt: '', referrerPolicy: 'no-referrer', onerror: noImage, src: post.thumbnail });
+    else noImage();
     var copy = add(card, 'div', { className: 'copy' });
     add(add(copy, 'h2', {}), 'a', { href: post.url, target: '_blank', rel: 'noopener noreferrer', textContent: post.headline });
     add(copy, 'p', { textContent: post.poster });
@@ -95,7 +89,7 @@
 
   function fail() { status.textContent = 'The posts could not be loaded. Please try again in a few minutes.'; }
 
-  Papa.parse(SOCIAL_TRACKER_CONFIG.csvUrl.trim() || 'saved-posts.csv', {
+  Papa.parse(SOCIAL_TRACKER_CONFIG.csvUrl, {
     download: true,
     header: true,
     skipEmptyLines: true,
