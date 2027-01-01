@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools | Carson Kohlbrenner</title>
+<meta name="description" content="Personal tools and utilities by Carson Kohlbrenner.">
+<link rel="icon" href="../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../stylesheet.css">
+<style>
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:1.5rem}
+.tool-card{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:1.5rem;display:flex;flex-direction:column;gap:.5rem;transition:border-color .15s}
+.tool-card:hover{border-color:var(--teal)}
+.tool-card:focus-within{outline:3px solid var(--teal);outline-offset:3px}
+.tool-header{display:flex;align-items:center;gap:.5rem}
+.tool-icon{font-size:1.25rem}
+.tool-name{font-size:1.15rem;font-weight:650;color:var(--ink);margin:0}
+.tool-name a{color:inherit;text-decoration:none}
+.tool-name a:hover{color:var(--teal);text-decoration:underline}
+.tool-tag{font-size:.75rem;font-weight:600;color:var(--teal);background:var(--tint);padding:.2rem .5rem;border-radius:3px;margin-left:auto}
+.tool-desc{color:var(--body);font-size:1rem;line-height:1.5;margin:0}
+.tool-soon{display:inline-block;font-size:.85rem;color:var(--muted);font-style:italic;margin-top:.25rem}
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--muted);font-size:1.125rem}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../">Home</a><a href="../projects/">Projects</a><a href="../tools/" aria-current="page">Tools</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="page-title"><h1>Tools</h1><p>Personal tools and utilities I host online.</p></div>
+<section>
+<div id="tools-container"></div>
+</section>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="data.js"></script>
+<script>
+(function() {
+  const container = document.getElementById('tools-container');
+  if (!TOOLS || TOOLS.length === 0) {
+    container.innerHTML = '<div class="empty-state"><p>Tools coming soon.</p></div>';
+    return;
+  }
+  const grid = document.createElement('ul');
+  grid.className = 'tools-grid';
+  grid.setAttribute('role', 'list');
+  TOOLS.forEach(tool => {
+    const card = document.createElement('li');
+    card.className = 'tool-card';
+    const esc = s => s ? String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) : '';
+    let nameHtml;
+    if (tool.url) {
+      nameHtml = '<a href="' + esc(tool.url) + '" rel="noopener noreferrer" target="_blank">' + esc(tool.name) + '</a>';
+    } else {
+      nameHtml = esc(tool.name);
+    }
+    card.innerHTML =
+      '<div class="tool-header">' +
+        (tool.icon ? '<span class="tool-icon" aria-hidden="true">' + esc(tool.icon) + '</span>' : '') +
+        '<h2 class="tool-name">' + nameHtml + '</h2>' +
+        (tool.tag ? '<span class="tool-tag">' + esc(tool.tag) + '</span>' : '') +
+      '</div>' +
+      '<p class="tool-desc">' + esc(tool.description) + '</p>' +
+      (tool.url ? '' : '<span class="tool-soon">Coming soon</span>');
+    grid.appendChild(card);
+  });
+  container.appendChild(grid);
+})();
+</script>
+</body>
+</html>
