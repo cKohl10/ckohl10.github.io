@@ -54,27 +54,6 @@
 .conf-card .field-tag{font-size:.75rem;background:var(--tint);color:var(--teal);padding:.2rem .5rem;border-radius:3px;font-weight:600}
 .conf-card .deadline-box{margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--line)}
 .conf-card .keywords{font-size:.85rem;color:var(--muted);margin-top:.5rem}
-.paper-fit-panel{background:var(--tint);border:1px solid var(--line);border-radius:4px;padding:1.5rem;margin-bottom:2rem}
-.paper-fit-panel h2{font-size:1.15rem;font-weight:650;margin:0 0 .25rem}
-.paper-fit-panel .privacy-note{font-size:.85rem;color:var(--muted);margin-bottom:1rem;font-style:italic}
-.paper-fit-form{display:grid;gap:1rem}
-.paper-fit-form textarea{font:inherit;font-size:.95rem;padding:.75rem;border:1px solid var(--line);border-radius:4px;resize:vertical;min-height:80px}
-.paper-fit-form textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,118,108,.15)}
-.paper-fit-row{display:flex;flex-wrap:wrap;gap:1rem}
-.paper-fit-row .control-group{flex:1;min-width:150px}
-.paper-fit-btn{font:inherit;font-size:1rem;font-weight:600;padding:.75rem 1.5rem;background:var(--ink);color:#fff;border:0;border-radius:4px;cursor:pointer}
-.paper-fit-btn:hover{background:var(--teal)}
-.paper-fit-btn:focus{outline:3px solid var(--teal);outline-offset:3px}
-.results-panel{margin-top:1.5rem}
-.results-panel h3{font-size:1rem;font-weight:600;margin:0 0 1rem}
-.fit-result{border:1px solid var(--line);border-radius:4px;padding:1rem;margin-bottom:1rem;background:var(--bg)}
-.fit-result.top-match{border-color:var(--teal);border-width:2px}
-.fit-result h4{font-size:1rem;font-weight:650;margin:0 0 .25rem;color:var(--ink)}
-.fit-result h4 a{color:inherit;text-decoration:none}
-.fit-result h4 a:hover{color:var(--teal)}
-.fit-result .score{font-size:.9rem;color:var(--teal);font-weight:600;margin-bottom:.5rem}
-.fit-result .why{font-size:.9rem;color:var(--muted);line-height:1.5}
-.fit-result .why strong{color:var(--body)}
 .status-msg{text-align:center;padding:3rem 2rem;color:var(--muted)}
 .status-msg.error{color:#c75000}
 .loading-spinner{display:inline-block;width:1.5rem;height:1.5rem;border:3px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:1rem}
@@ -89,37 +68,6 @@
 <header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/">Projects</a><a href="../../tools/">Tools</a></nav></div></header>
 <main id="main" class="wrap">
 <div class="page-title"><h1>AI Conference Tracker</h1><p>Track upcoming AI and robotics conferences and deadlines.</p></div>
-
-<section class="paper-fit-panel" aria-labelledby="paper-fit-heading">
-<h2 id="paper-fit-heading">Find the best fit for my paper</h2>
-<p class="privacy-note">Your paper details stay in your browser.</p>
-<form class="paper-fit-form" id="paper-fit-form">
-<div class="control-group">
-<label for="paper-title">Paper title</label>
-<input type="text" id="paper-title" placeholder="Enter your paper title">
-</div>
-<div class="control-group">
-<label for="paper-abstract">Abstract / keywords</label>
-<textarea id="paper-abstract" placeholder="Paste your abstract or enter keywords describing your work"></textarea>
-</div>
-<div class="paper-fit-row">
-<div class="control-group">
-<label for="paper-field">Field</label>
-<select id="paper-field"><option value="">Any field</option></select>
-</div>
-<div class="control-group">
-<label for="paper-ready-date">Earliest submission date</label>
-<input type="date" id="paper-ready-date">
-</div>
-<div class="control-group">
-<label for="paper-location">Location preference</label>
-<select id="paper-location"><option value="">No preference</option></select>
-</div>
-</div>
-<button type="submit" class="paper-fit-btn">Find matching conferences</button>
-</form>
-<div class="results-panel" id="results-panel" hidden></div>
-</section>
 
 <section aria-labelledby="conf-list-heading">
 <div class="section-head"><h2 id="conf-list-heading">All Conferences</h2></div>
@@ -208,10 +156,6 @@ const filterCountry = document.getElementById('filter-country');
 const filterFormat = document.getElementById('filter-format');
 const filterDeadline = document.getElementById('filter-deadline');
 const filterHideTba = document.getElementById('filter-hide-tba');
-const paperField = document.getElementById('paper-field');
-const paperLocation = document.getElementById('paper-location');
-const paperForm = document.getElementById('paper-fit-form');
-const resultsPanel = document.getElementById('results-panel');
 
 function esc(str) {
   if (!str) return '';
@@ -259,16 +203,12 @@ function populateFilters() {
     if (getVal(c, 'country')) countries.add(getVal(c, 'country'));
     if (getVal(c, 'format')) formats.add(getVal(c, 'format'));
   });
-  [filterField, paperField].forEach(sel => {
-    const val = sel.value;
-    sel.innerHTML = '<option value="">' + (sel === paperField ? 'Any field' : 'All fields') + '</option>';
-    [...fields].sort().forEach(f => {
-      const opt = document.createElement('option');
-      opt.value = f;
-      opt.textContent = f;
-      sel.appendChild(opt);
-    });
-    sel.value = val;
+  filterField.innerHTML = '<option value="">All fields</option>';
+  [...fields].sort().forEach(f => {
+    const opt = document.createElement('option');
+    opt.value = f;
+    opt.textContent = f;
+    filterField.appendChild(opt);
   });
   filterCountry.innerHTML = '<option value="">All countries</option>';
   [...countries].sort().forEach(c => {
@@ -276,13 +216,6 @@ function populateFilters() {
     opt.value = c;
     opt.textContent = c;
     filterCountry.appendChild(opt);
-  });
-  paperLocation.innerHTML = '<option value="">No preference</option>';
-  [...countries].sort().forEach(c => {
-    const opt = document.createElement('option');
-    opt.value = c;
-    opt.textContent = c;
-    paperLocation.appendChild(opt);
   });
   filterFormat.innerHTML = '<option value="">All formats</option>';
   [...formats].sort().forEach(f => {
@@ -435,98 +368,6 @@ function render() {
   else renderCards(sorted);
 }
 
-function tokenize(text) {
-  if (!text) return [];
-  return text.toLowerCase().replace(/[^\w\s]/g, ' ').split(/\s+/).filter(t => t.length > 2);
-}
-
-function computeScore(conf, titleTokens, abstractTokens, field, readyDate, locationPref) {
-  let score = 0;
-  const reasons = [];
-  const confKeywords = tokenize(getVal(conf,'keywords'));
-  const confDesc = tokenize(getVal(conf,'description'));
-  const confField = getVal(conf,'field').toLowerCase();
-  const allConfTokens = [...new Set([...confKeywords, ...confDesc, confField])];
-  const userTokens = [...new Set([...titleTokens, ...abstractTokens])];
-  const matches = userTokens.filter(t => allConfTokens.some(ct => ct.includes(t) || t.includes(ct)));
-  if (matches.length > 0) {
-    score += Math.min(matches.length * 10, 50);
-    reasons.push('<strong>Matched topics:</strong> ' + matches.slice(0,5).join(', ') + (matches.length > 5 ? '...' : ''));
-  }
-  if (field && confField.includes(field.toLowerCase())) {
-    score += 20;
-    reasons.push('<strong>Field match:</strong> ' + esc(getVal(conf,'field')));
-  }
-  const days = daysUntil(getVal(conf,'deadline'));
-  if (days !== null) {
-    if (days < 0) {
-      score -= 100;
-      reasons.push('<strong>Deadline passed</strong>');
-    } else {
-      if (readyDate) {
-        const ready = new Date(readyDate);
-        const deadline = parseDate(getVal(conf,'deadline'));
-        if (deadline && deadline >= ready) {
-          score += 15;
-          reasons.push('<strong>Deadline feasible:</strong> ' + days + ' days away');
-        } else if (deadline && deadline < ready) {
-          score -= 50;
-          reasons.push('<strong>Deadline before ready date</strong>');
-        }
-      } else {
-        score += 15;
-        reasons.push('<strong>Deadline:</strong> ' + days + ' days away');
-      }
-    }
-  }
-  if (locationPref && getVal(conf,'country') === locationPref) {
-    score += 10;
-    reasons.push('<strong>Location match:</strong> ' + esc(locationPref));
-  }
-  return { score, reasons };
-}
-
-function findPaperFit(e) {
-  e.preventDefault();
-  const title = document.getElementById('paper-title').value.trim();
-  const abstract = document.getElementById('paper-abstract').value.trim();
-  const field = paperField.value;
-  const readyDate = document.getElementById('paper-ready-date').value;
-  const locationPref = paperLocation.value;
-  if (!title && !abstract) {
-    resultsPanel.innerHTML = '<p style="color:var(--muted)">Please enter a title or abstract/keywords.</p>';
-    resultsPanel.hidden = false;
-    return;
-  }
-  const titleTokens = tokenize(title);
-  const abstractTokens = tokenize(abstract);
-  const scored = conferences.map(c => {
-    const { score, reasons } = computeScore(c, titleTokens, abstractTokens, field, readyDate, locationPref);
-    return { conf: c, score, reasons };
-  }).filter(r => r.score > 0).sort((a,b) => b.score - a.score).slice(0, 10);
-  if (scored.length === 0) {
-    resultsPanel.innerHTML = '<p style="color:var(--muted)">No matching conferences found. Try broader keywords.</p>';
-    resultsPanel.hidden = false;
-    return;
-  }
-  let html = '<h3>Top matches</h3>';
-  scored.forEach((r, i) => {
-    const c = r.conf;
-    const website = getVal(c,'website');
-    const name = getVal(c,'acronym') || getVal(c,'fullName');
-    const days = daysUntil(getVal(c,'deadline'));
-    html += '<div class="fit-result' + (i === 0 ? ' top-match' : '') + '">';
-    html += '<h4>' + (website ? '<a href="' + esc(website) + '" target="_blank" rel="noopener noreferrer">' + esc(name) + '</a>' : esc(name)) + '</h4>';
-    if (getVal(c,'fullName') && getVal(c,'acronym')) html += '<div style="font-size:.9rem;color:var(--muted)">' + esc(getVal(c,'fullName')) + '</div>';
-    html += '<div class="score">Score: ' + r.score + '</div>';
-    html += '<div class="why">' + r.reasons.join(' · ') + '</div>';
-    if (days !== null && days >= 0) html += '<div style="margin-top:.5rem;font-size:.9rem"><strong>Deadline:</strong> ' + esc(getVal(c,'deadline')) + ' (' + formatCountdown(days) + ')</div>';
-    html += '</div>';
-  });
-  resultsPanel.innerHTML = html;
-  resultsPanel.hidden = false;
-}
-
 function loadCSV(url, isSample) {
   Papa.parse(url, {
     download: true,
@@ -564,7 +405,6 @@ filterCountry.addEventListener('change', render);
 filterFormat.addEventListener('change', render);
 filterDeadline.addEventListener('change', render);
 filterHideTba.addEventListener('change', render);
-paperForm.addEventListener('submit', findPaperFit);
 
 document.querySelectorAll('.view-toggle button').forEach(btn => {
   btn.addEventListener('click', () => {

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Media Tracker | Carson Kohlbrenner</title>
+<meta name="description" content="Posts and articles about artificial skin for robots, collected by Carson Kohlbrenner.">
+<link rel="icon" href="../../images/favicon/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..720&amp;display=swap">
+<link rel="stylesheet" href="../../stylesheet.css">
+<style>
+.posts{list-style:none;margin:0;padding:0}
+.frame img{width:100%;height:100%;object-fit:cover}
+.no-photo{display:grid;place-items:center;height:100%;padding:1rem;color:var(--teal);font-weight:650;text-align:center;overflow-wrap:anywhere}
+#status:empty{display:none}
+.controls{display:flex;align-items:center;gap:.5rem}
+.controls[hidden]{display:none}
+.controls .motion{margin-right:.5rem}
+.controls .arrow{width:2.25rem;height:2.25rem;background:none;color:var(--ink);border:1px solid var(--line)}
+.controls .arrow:hover{border-color:var(--teal);color:var(--teal)}
+.controls .arrow:focus-visible{outline-color:var(--teal);box-shadow:none}
+/* Whole cards in view, plus a quarter of the next one. */
+.row{--shown:3;--gap:1.5rem;position:relative;display:grid;overflow-x:clip}
+.row .card{grid-area:1/1;align-self:start;width:calc((100% - var(--shown)*var(--gap))/(var(--shown) + .25));translate:calc(var(--slot)*(100% + var(--gap)));opacity:0;visibility:hidden;transition:translate .9s cubic-bezier(.45,.05,.2,1),opacity .9s,visibility .9s}
+.row .frame{aspect-ratio:1}
+.row :is([data-slot="0"],[data-slot="1"],[data-slot="2"],[data-slot="3"]){opacity:1;visibility:visible}
+.row .copy{transition:opacity .5s .3s,visibility .5s .3s}
+.row [data-slot="3"]{pointer-events:none}.row [data-slot="3"] .copy{opacity:0;visibility:hidden}
+.row::after{content:"";grid-area:1/1;justify-self:end;width:calc((100% - var(--shown)*var(--gap))/(var(--shown) + .25)/4);z-index:4;pointer-events:none;background:linear-gradient(270deg,var(--bg),rgb(251 252 251/.35))}
+@media(max-width:60rem){.row{--shown:2}.row [data-slot="3"]{opacity:0;visibility:hidden}.row [data-slot="2"]{pointer-events:none}.row [data-slot="2"] .copy{opacity:0;visibility:hidden}}
+@media(max-width:36rem){.row{--shown:1;--gap:1rem}.row [data-slot="2"]{opacity:0;visibility:hidden}.row [data-slot="1"]{pointer-events:none}.row [data-slot="1"] .copy{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.row .card,.row .copy{transition:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/">Projects</a><a href="../../tools/" aria-current="page">Tools</a></nav></div></header>
+<main id="main" class="wrap">
+<div class="page-title"><h1>Social Media Tracker</h1><p>Posts and articles about artificial skin for robots, newest first.</p></div>
+<section aria-labelledby="media-title"><div class="section-head"><h2 id="media-title">In the Media</h2><div class="controls" id="media-controls" hidden><button class="motion" type="button">Pause</button><button class="arrow" type="button" data-step="-1" aria-label="Previous post"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arrow" type="button" data-step="1" aria-label="Next post"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div><div class="row" id="media"></div></section>
+<section aria-labelledby="skins-title"><div class="section-head"><h2 id="skins-title">Exciting Skin Projects in the Wild</h2></div><p id="status" role="status">Loading posts…</p><ul class="grid posts" id="posts" role="list"></ul><noscript><p>This list needs JavaScript.</p></noscript></section>
+</main>
+<footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha512-dfX5uYVXzyU8+KHqj8bjo7UkOdg18PaOtpa48djpNbZHwExddghZ+ZmzWT06R5v6NSk3ZUfsH6FNEDepLx9hPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="config.js"></script>
+<script src="in-the-media.js"></script>
+<script src="carousel.js"></script>
+<script>
+(function () {
+  var status = document.getElementById('status');
+
+  function add(parent, tag, props) {
+    return parent.appendChild(Object.assign(document.createElement(tag), props));
+  }
+  function isWeb(url) { return /^https?:\/\//i.test(url); }
+
+  // First part of the sheet's summary, led by the organization unless the summary already names it.
+  function summary(org, text) {
+    var first = text.split(/;\s/)[0];
+    var named = org.split(' / ').some(function (o) { return first.toLowerCase().indexOf(o.trim().split(' ')[0].toLowerCase()) >= 0; });
+    return !first || !org || named ? first : org + ': ' + first;
+  }
+
+  // A Drive share link opens a viewer page, so point at the image itself. The file must be
+  // shared as "Anyone with the link". Any other web address is used as it is.
+  function imageUrl(value) {
+    if (!isWeb(value)) return '';
+    var id = /^https?:\/\/(?:drive|docs)\.google\.com\//i.test(value) && value.match(/(?:\/d\/|[?&]id=)([\w-]{20,})/);
+    return id ? 'https://drive.google.com/thumbnail?id=' + id[1] + '&sz=w800' : value;
+  }
+
+  function read(row) {
+    function col(start) {
+      var key = Object.keys(row).find(function (k) { return k.trim().toLowerCase().indexOf(start) === 0; });
+      return key ? String(row[key] || '').trim() : '';
+    }
+    var url = col('post link'), date = col('date posted'), platform = col('platform');
+    if (!isWeb(url)) return null;
+    var host = new URL(url).hostname.replace(/^www\./, '');
+    return {
+      url: url,
+      day: new Date(/^\d{4}-\d\d-\d\d$/.test(date) ? date + 'T00:00:00' : date),
+      platform: !platform || platform.toLowerCase() === 'web' ? host : platform,
+      poster: col('author'),
+      text: [col('author'), col('headline'), col('what the post says')].join(' '),
+      headline: col('headline') || summary(col('organization'), col('what the post says')) || url,
+      thumbnail: imageUrl(col('thumbnail'))
+    };
+  }
+
+  function newestFirst(a, b) { return (b.day.getTime() || 0) - (a.day.getTime() || 0); }
+
+  function show(card, post) {
+    var frame = add(card, 'div', { className: 'frame' });
+    function noImage() { frame.textContent = ''; add(frame, 'span', { className: 'no-photo', textContent: post.platform }); }
+    if (post.thumbnail) add(frame, 'img', { loading: post.eager ? 'eager' : 'lazy', width: 800, height: 450, alt: '', referrerPolicy: 'no-referrer', onerror: noImage, src: post.thumbnail });
+    else noImage();
+    var copy = add(card, 'div', { className: 'copy' });
+    add(add(copy, 'h3', {}), 'a', { href: post.url, target: '_blank', rel: 'noopener noreferrer', textContent: post.headline });
+    add(copy, 'p', { textContent: post.poster });
+    var day = isNaN(post.day) ? '' : ', ' + post.day.toLocaleDateString('en-US', post.monthOnly ? { year: 'numeric', month: 'short' } : { year: 'numeric', month: 'short', day: 'numeric' });
+    add(copy, 'p', { className: 'when', textContent: post.platform + day });
+  }
+
+  function fail() { status.textContent = 'The posts could not be loaded. Please try again in a few minutes.'; }
+
+  // Posts about Carson, from in-the-media.js.
+  var media = document.getElementById('media');
+  IN_THE_MEDIA.filter(function (item) { return !item.repostOf; }).map(function (item) {
+    var monthOnly = /^\d{4}-\d\d$/.test(item.date);
+    return {
+      url: item.url,
+      day: new Date(item.date + (monthOnly ? '-01' : '') + 'T00:00:00'),
+      monthOnly: monthOnly,
+      platform: item.platform,
+      poster: item.poster,
+      headline: item.headline,
+      thumbnail: imageUrl(item.photo) || item.photo,
+      eager: true // most carousel cards start hidden, and lazy images would only load as they slide in
+    };
+  }).sort(newestFirst).forEach(function (post) {
+    show(add(media, 'article', { className: 'card' }), post);
+  });
+  startMediaCarousel(media, document.getElementById('media-controls'));
+
+  // True for a post that belongs to "In the Media", so it is not repeated among the other projects.
+  function link(url) {
+    var u = new URL(url), video = u.searchParams.get('v'); // YouTube keeps the video's id after the "?"
+    return (u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '') + (video ? '?v=' + video : '')).toLowerCase();
+  }
+  function aboutCarson(post) {
+    return IN_THE_MEDIA.some(function (item) { return link(item.url) === link(post.url); }) ||
+      ABOUT_CARSON.some(function (word) { return post.text.toLowerCase().indexOf(word.toLowerCase()) >= 0; });
+  }
+
+  // Posts about robot skin in general, live from the sheet in Google Drive.
+  Papa.parse(SOCIAL_TRACKER_CONFIG.csvUrl, {
+    download: true,
+    header: true,
+    skipEmptyLines: true,
+    error: fail,
+    complete: function (result) {
+      // A sheet that is not published answers with a web page, which has no "Post link" column.
+      if (!(result.meta.fields || []).some(function (f) { return /^post link/i.test(f.trim()); })) return fail();
+      var posts = result.data.map(read).filter(function (post) { return post && !aboutCarson(post); });
+      posts.sort(newestFirst).forEach(function (post) { show(add(document.getElementById('posts'), 'li', { className: 'card' }), post); });
+      status.textContent = posts.length ? '' : 'No posts yet.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
