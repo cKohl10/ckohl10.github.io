@@ -11,7 +11,7 @@ const TOOLS = [
   {
     name: "AI Conference Tracker",
     url: "ai-conference-tracker/index.html",
-    description: "Deadlines, dates and locations for AI and robotics conferences, plus a search that suggests where a paper might fit.",
+    description: "Deadlines, dates and locations for AI and robotics conferences, with filters for field, country and deadline.",
     image: "../media/thumbs/ai-conference-tracker.jpg"
   },
   {
