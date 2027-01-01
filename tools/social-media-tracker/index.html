@@ -13,10 +13,6 @@
 <style>
 .posts{list-style:none;margin:0;padding:0}
 .frame img{width:100%;height:100%;object-fit:cover}
-.card h3{font-size:1.15rem;font-weight:650;line-height:1.25;margin:.9rem 0 .35rem}
-.card h3 a{color:inherit;text-decoration:none}
-.card h3 a::after{content:"";position:absolute;inset:0}
-.card:hover h3 a{color:var(--teal);text-decoration:underline;text-decoration-thickness:1px}
 .no-photo{display:grid;place-items:center;height:100%;padding:1rem;color:var(--teal);font-weight:650;text-align:center;overflow-wrap:anywhere}
 #status:empty{display:none}
 </style>
@@ -26,13 +22,14 @@
 <header class="site-header"><div class="wrap bar"><a class="site-name" href="../../">Carson Kohlbrenner</a><nav aria-label="Main"><a href="../../">Home</a><a href="../../projects/">Projects</a><a href="../../tools/" aria-current="page">Tools</a></nav></div></header>
 <main id="main" class="wrap">
 <div class="page-title"><h1>Social Media Tracker</h1><p>Posts and articles about artificial skin for robots, newest first.</p></div>
-<section aria-labelledby="media-title"><div class="section-head"><h2 id="media-title">In the Media</h2></div><ul class="grid posts" id="media" role="list"></ul></section>
+<section aria-labelledby="media-title"><div class="section-head"><h2 id="media-title">In the Media</h2><button class="motion" type="button" id="media-pause" hidden>Pause</button></div><div class="carousel" id="media"><div class="stage"><div><button class="arrow" type="button" data-step="-1" aria-label="Previous post" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="arrow" type="button" data-step="1" aria-label="Next post" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div></section>
 <section aria-labelledby="skins-title"><div class="section-head"><h2 id="skins-title">Exciting Skin Projects in the Wild</h2></div><p id="status" role="status">Loading posts…</p><ul class="grid posts" id="posts" role="list"></ul><noscript><p>This list needs JavaScript.</p></noscript></section>
 </main>
 <footer><div class="wrap"><span>Carson Kohlbrenner</span><a href="mailto:carson.kohlbrenner@colorado.edu">Email</a><a href="../../data_new/Carson_CV.pdf">CV</a><a href="https://scholar.google.com/citations?hl=en&user=kroi6Q4AAAAJ">Google Scholar</a><a href="https://github.com/ckohl10/">GitHub</a><a href="https://www.linkedin.com/in/carson-kohlbrenner-98658b206/">LinkedIn</a><a href="https://medium.com/@carson.kohlbrenner">Medium</a></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js" integrity="sha512-dfX5uYVXzyU8+KHqj8bjo7UkOdg18PaOtpa48djpNbZHwExddghZ+ZmzWT06R5v6NSk3ZUfsH6FNEDepLx9hPQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="config.js"></script>
 <script src="in-the-media.js"></script>
+<script src="carousel.js"></script>
 <script>
 (function () {
   var status = document.getElementById('status');
@@ -70,6 +67,7 @@
       day: new Date(/^\d{4}-\d\d-\d\d$/.test(date) ? date + 'T00:00:00' : date),
       platform: !platform || platform.toLowerCase() === 'web' ? host : platform,
       poster: col('author'),
+      text: [col('author'), col('headline'), col('what the post says')].join(' '),
       headline: col('headline') || summary(col('organization'), col('what the post says')) || url,
       thumbnail: imageUrl(col('thumbnail'))
     };
@@ -77,11 +75,10 @@
 
   function newestFirst(a, b) { return (b.day.getTime() || 0) - (a.day.getTime() || 0); }
 
-  function show(list, post) {
-    var card = add(list, 'li', { className: 'card' });
+  function show(card, post) {
     var frame = add(card, 'div', { className: 'frame' });
     function noImage() { frame.textContent = ''; add(frame, 'span', { className: 'no-photo', textContent: post.platform }); }
-    if (post.thumbnail) add(frame, 'img', { loading: 'lazy', width: 800, height: 450, alt: '', referrerPolicy: 'no-referrer', onerror: noImage, src: post.thumbnail });
+    if (post.thumbnail) add(frame, 'img', { loading: post.eager ? 'eager' : 'lazy', width: 800, height: 450, alt: '', referrerPolicy: 'no-referrer', onerror: noImage, src: post.thumbnail });
     else noImage();
     var copy = add(card, 'div', { className: 'copy' });
     add(add(copy, 'h3', {}), 'a', { href: post.url, target: '_blank', rel: 'noopener noreferrer', textContent: post.headline });
@@ -93,7 +90,8 @@
   function fail() { status.textContent = 'The posts could not be loaded. Please try again in a few minutes.'; }
 
   // Posts about Carson, from in-the-media.js.
-  IN_THE_MEDIA.map(function (item) {
+  var media = document.getElementById('media');
+  IN_THE_MEDIA.filter(function (item) { return item.show; }).map(function (item) {
     var monthOnly = /^\d{4}-\d\d$/.test(item.date);
     return {
       url: item.url,
@@ -102,9 +100,23 @@
       platform: item.platform,
       poster: item.poster,
       headline: item.headline,
-      thumbnail: imageUrl(item.photo) || item.photo
+      thumbnail: imageUrl(item.photo) || item.photo,
+      eager: true // most carousel cards start hidden, and lazy images would only load as they slide in
     };
-  }).sort(newestFirst).forEach(function (post) { show(document.getElementById('media'), post); });
+  }).sort(newestFirst).forEach(function (post) {
+    show(media.insertBefore(Object.assign(document.createElement('article'), { className: 'card' }), media.querySelector('.stage')), post);
+  });
+  startMediaCarousel(media, document.getElementById('media-pause'));
+
+  // True for a post that belongs to "In the Media", so it is not repeated among the other projects.
+  function link(url) {
+    var u = new URL(url), video = u.searchParams.get('v'); // YouTube keeps the video's id after the "?"
+    return (u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, '') + (video ? '?v=' + video : '')).toLowerCase();
+  }
+  function aboutCarson(post) {
+    return IN_THE_MEDIA.some(function (item) { return link(item.url) === link(post.url); }) ||
+      ABOUT_CARSON.some(function (word) { return post.text.toLowerCase().indexOf(word.toLowerCase()) >= 0; });
+  }
 
   // Posts about robot skin in general, live from the sheet in Google Drive.
   Papa.parse(SOCIAL_TRACKER_CONFIG.csvUrl, {
@@ -115,8 +127,8 @@
     complete: function (result) {
       // A sheet that is not published answers with a web page, which has no "Post link" column.
       if (!(result.meta.fields || []).some(function (f) { return /^post link/i.test(f.trim()); })) return fail();
-      var posts = result.data.map(read).filter(Boolean);
-      posts.sort(newestFirst).forEach(function (post) { show(document.getElementById('posts'), post); });
+      var posts = result.data.map(read).filter(function (post) { return post && !aboutCarson(post); });
+      posts.sort(newestFirst).forEach(function (post) { show(add(document.getElementById('posts'), 'li', { className: 'card' }), post); });
       status.textContent = posts.length ? '' : 'No posts yet.';
     }
   });

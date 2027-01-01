@@ -1,8 +1,9 @@
 /*
   SOCIAL MEDIA TRACKER CONFIGURATION
   ----------------------------------
-  The page reads the "Posts" tab of the "Artificial Skin on Robots Tracker" sheet every time it
-  opens. No posts or images are stored in this repository.
+  "Exciting Skin Projects in the Wild" reads the "Posts" tab of the "Artificial Skin on Robots
+  Tracker" sheet every time the page opens, so none of its posts or images are stored here.
+  Posts about Carson are kept in in-the-media.js instead.
 
   csvUrl comes from File > Share > Publish to web in the sheet, with only the "Posts" tab chosen
   and the format set to CSV. The "Post Thumbnails" folder in Drive must stay shared as
